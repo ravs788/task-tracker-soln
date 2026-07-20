@@ -1,0 +1,74 @@
+# Build output
+bin/
+obj/
+Debug/
+Release/
+x64/
+x86/
+artifacts/
+
+# .NET / NuGet
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+project.lock.json
+project.assets.json
+*.nuget.props
+*.nuget.targets
+packages/
+TestResult.xml
+
+# Test results and coverage
+TestResults/
+*.trx
+*.coverage
+*.coveragexml
+coverage/
+coverage.*
+*.cobertura.xml
+*.opencover.xml
+
+# Playwright outputs / generated runtime artifacts
+playwright-report/
+playwright/.cache/
+.playwright/
+blob-report/
+test-results/
+trace.zip
+
+# Local databases
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+
+# Logs and temporary files
+*.log
+*.tmp
+*.temp
+*.cache
+*.pid
+
+# IDE/editor files
+.vs/
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# macOS
+.DS_Store
+._*
+
+# Environment / secrets
+.env
+.env.*
+secrets.json
+appsettings.Local.json
+appsettings.*.Local.json
+
+# Generated migration bundles / publish output
+publish/
+*.nupkg
