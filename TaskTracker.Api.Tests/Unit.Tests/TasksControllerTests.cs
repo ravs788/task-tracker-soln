@@ -47,20 +47,20 @@ namespace TaskTracker.Api.Tests.Unit.Tests
                     Id = 1,
                     Title = "Create a new Get API",
                     Description = "Creating a new Get API for the Task Item to list all elements",
-                    DueDate = DateTime.Now,
+                    DueDate = DateTime.UtcNow,
                     Priority = "High",
                     Status = "In Progress",
-                    CreatedAtUtc = DateTime.Now
+                    CreatedAtUtc = DateTime.UtcNow
                 },
                 new TaskItem
                 {
                     Id = 2,
                     Title = "Create a new Post API",
                     Description = "Creating a new Post API for creating a new Task Item",
-                    DueDate = DateTime.Now,
+                    DueDate = DateTime.UtcNow,
                     Priority = "Medium",
                     Status = "In Progress",
-                    CreatedAtUtc = DateTime.Now
+                    CreatedAtUtc = DateTime.UtcNow
                 });
 
             _dataContext.SaveChanges();
@@ -71,7 +71,7 @@ namespace TaskTracker.Api.Tests.Unit.Tests
         {
             var result = await _controller.GetAll();
             var okResult = Assert.IsType<OkObjectResult>(result);
-            var tasks = Assert.IsAssignableFrom<List<TaskItem>>(okResult.Value);
+            var tasks = Assert.IsAssignableFrom<List<TaskItemResponse>>(okResult.Value);
 
             Assert.NotEmpty(tasks);
         }
@@ -81,7 +81,7 @@ namespace TaskTracker.Api.Tests.Unit.Tests
         {
             var result = await _controller.GetByID(1);
             var okResult = Assert.IsType<OkObjectResult>(result);
-            var task = Assert.IsType<TaskItem>(okResult.Value);
+            var task = Assert.IsType<TaskItemResponse>(okResult.Value);
 
             Assert.Equal(1, task.Id);
         }
@@ -116,7 +116,7 @@ namespace TaskTracker.Api.Tests.Unit.Tests
             var result = await _controller.CreateTaskItem(newTask);
 
             var createdResult = Assert.IsType<CreatedAtActionResult>(result);
-            var createdTask = Assert.IsType<TaskItem>(createdResult.Value);
+            var createdTask = Assert.IsType<TaskItemResponse>(createdResult.Value);
 
             Assert.Equal(nameof(TasksController.GetByID), createdResult.ActionName);
             Assert.Equal(3, createdTask.Id);
@@ -131,7 +131,7 @@ namespace TaskTracker.Api.Tests.Unit.Tests
             var result = await _controller.PatchTaskById(1);
 
             var okResult = Assert.IsType<OkObjectResult>(result);
-            var task = Assert.IsType<TaskItem>(okResult.Value);
+            var task = Assert.IsType<TaskItemResponse>(okResult.Value);
 
             Assert.Equal("Completed", task.Status);
             Assert.NotNull(task.CompletedAtUtc);
@@ -167,7 +167,7 @@ namespace TaskTracker.Api.Tests.Unit.Tests
             var result = await _controller.UpdateTaskById(1, updatedTask);
 
             var okResult = Assert.IsType<OkObjectResult>(result);
-            var task = Assert.IsType<TaskItem>(okResult.Value);
+            var task = Assert.IsType<TaskItemResponse>(okResult.Value);
 
             Assert.Equal("Updated title", task.Title);
             Assert.Equal("Updated description", task.Description);

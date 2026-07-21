@@ -72,3 +72,6 @@ appsettings.*.Local.json
 # Generated migration bundles / publish output
 publish/
 *.nupkg
+
+**/bin/
+**/obj/

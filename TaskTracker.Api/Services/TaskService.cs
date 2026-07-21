@@ -28,12 +28,12 @@ namespace TaskTracker.Api.Services
         {
             var task = new TaskItem()
             {
-                Title = request.Title,
+                Title = request.Title ?? string.Empty,
                 Description = request.Description,
                 DueDate = request.DueDate,
-                Priority = request.Priority,
+                Priority = request.Priority ?? string.Empty,
                 Status = "Todo",
-                CreatedAtUtc = DateTime.Now,
+                CreatedAtUtc = DateTime.UtcNow,
                 CompletedAtUtc = null
             };
             await _dataContext.taskItems.AddAsync(task);
@@ -47,10 +47,10 @@ namespace TaskTracker.Api.Services
             if (task is null)
                 return null;
 
-            task.Title = request.Title;
+            task.Title = request.Title ?? string.Empty;
             task.Description = request.Description;
             task.DueDate = request.DueDate;
-            task.Priority = request.Priority;
+            task.Priority = request.Priority ?? string.Empty;
 
             await _dataContext.SaveChangesAsync();
             return task;
@@ -63,7 +63,7 @@ namespace TaskTracker.Api.Services
                 return null;
 
             task.Status = "Completed";
-            task.CompletedAtUtc = DateTime.Now;
+            task.CompletedAtUtc = DateTime.UtcNow;
 
             await _dataContext.SaveChangesAsync();
             return task;

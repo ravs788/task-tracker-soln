@@ -36,12 +36,15 @@ namespace TaskTracker.Api.Migrations
                         .HasColumnType("TEXT");
 
                     b.Property<string>("Priority")
+                        .IsRequired()
                         .HasColumnType("TEXT");
 
                     b.Property<string>("Status")
+                        .IsRequired()
                         .HasColumnType("TEXT");
 
                     b.Property<string>("Title")
+                        .IsRequired()
                         .HasColumnType("TEXT");
 
                     b.HasKey("Id");

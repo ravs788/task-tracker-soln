@@ -53,6 +53,10 @@ TaskTrackerProject/
 │   │   └── TaskItemResponse.cs
 │   ├── Models/
 │   │   └── TaskItem.cs
+│   ├── Migrations/
+│   │   ├── *_InitialCreate.cs
+│   │   ├── *_InitialCreate.Designer.cs
+│   │   └── TaskTrackerDataContextModelSnapshot.cs
 │   ├── Services/
 │   │   └── TaskService.cs
 │   ├── Program.cs
@@ -129,7 +133,53 @@ The SQLite connection string is configured in `TaskTracker.Api/appsettings.json`
 }
 ```
 
-For the current learning stage, the app uses `EnsureCreated()` at startup to create the SQLite database if it does not already exist.
+The app uses EF Core migrations to manage the SQLite schema. At startup, `Program.cs` calls:
+
+```csharp
+dataContext.Database.Migrate();
+```
+
+That applies any pending migrations to the configured SQLite database.
+
+Migration files are source code and should be committed. The local SQLite database file should not be committed.
+
+## Database setup and migrations
+
+The local SQLite database is created from EF Core migrations.
+
+From the API project folder:
+
+```bash
+cd "/Users/ravishankar/Documents/Learning/Career Growth/TaskTrackerProject/TaskTracker.Api"
+```
+
+Create a migration after model/schema changes:
+
+```bash
+/usr/local/share/dotnet/dotnet ef migrations add MigrationName
+```
+
+Apply migrations to the local SQLite database:
+
+```bash
+/usr/local/share/dotnet/dotnet ef database update
+```
+
+For example, the current initial migration creates the `taskItems` table.
+
+Do commit:
+
+```text
+TaskTracker.Api/Migrations/
+```
+
+Do not commit:
+
+```text
+TaskTracker.Api/Data/tasktracker.db
+TaskTracker.Api/Data/tasktracker.db-shm
+TaskTracker.Api/Data/tasktracker.db-wal
+```
 
 ## API endpoints
 
@@ -256,6 +306,8 @@ The app should start at:
 http://localhost:5120
 ```
 
+On startup, the app applies pending EF Core migrations automatically using the configured SQLite connection string.
+
 ## Swagger
 
 When the app is running in Development mode, Swagger is available at:
@@ -318,6 +370,16 @@ cd "/Users/ravishankar/Documents/Learning/Career Growth/TaskTrackerProject"
 
 If these tests fail with `ECONNREFUSED`, it usually means the API is not running at `http://localhost:5120`.
 
+Because these tests depend on a separately running API process, run them separately from the normal unit/integration test loop.
+
+## Review workflow
+
+For major changes, use the project review playbook:
+
+[Review Playbook](docs/review-playbook.md)
+
+Use it when you ask Codex to “review the code” or after meaningful changes to API behavior, EF Core migrations, DTOs, tests, dependencies, or documentation.
+
 ## Current learning status
 
 Completed so far:
@@ -329,19 +391,23 @@ Completed so far:
 - Basic validation
 - Service layer
 - SQLite persistence with EF Core
+- EF Core initial migration
 - Async service/controller methods
 - Unit tests
 - Integration tests
 - Playwright API tests
+- Response DTO mapping for API responses
+- Stronger integration assertions for create/update/patch/delete behavior
+- Unit tests for API test config loading
 - `.gitignore` cleanup for generated files
 
 Good next steps:
 
-- Replace `EnsureCreated()` with EF Core migrations
 - Add filtering and sorting to `GET /api/tasks`
-- Return response DTOs instead of EF entities directly
+- Align integration tests with `TaskItemResponse` as the public API contract
+- Make `TaskItemResponse` nullability match the current required response fields
 - Improve error response shape
-- Add a short architecture note explaining controller/service/data responsibilities
+- Add coverage configuration to reduce generated-file noise
 
 ## Git notes
 

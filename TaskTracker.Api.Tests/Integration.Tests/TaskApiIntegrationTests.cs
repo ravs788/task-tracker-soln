@@ -8,6 +8,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using TaskTracker.Api.Data;
+using TaskTracker.Api.DTOs;
 using TaskTracker.Api.Models;
 
 namespace TaskTracker.Api.Tests.Integration.Tests
@@ -51,17 +52,18 @@ namespace TaskTracker.Api.Tests.Integration.Tests
         [Fact]
         public async Task CreateTask_ReturnsCreated()
         {
-            var request = new
-            {
-                title = "Learn integration testing",
-                description = "Send real HTTP request",
-                dueDate = "2026-07-20T00:00:00",
-                priority = "High"
-            };
+            var createdTask = await CreateTaskAsync(
+                "Learn integration testing",
+                "Send real HTTP request",
+                "High");
 
-            var response = await _client.PostAsJsonAsync("/api/tasks", request);
-
-            Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+            Assert.True(createdTask.Id > 0);
+            Assert.Equal("Learn integration testing", createdTask.Title);
+            Assert.Equal("Send real HTTP request", createdTask.Description);
+            Assert.Equal("High", createdTask.Priority);
+            Assert.Equal("Todo", createdTask.Status);
+            Assert.NotEqual(default, createdTask.CreatedAtUtc);
+            Assert.Null(createdTask.CompletedAtUtc);
         }
 
         [Fact]
@@ -113,8 +115,21 @@ namespace TaskTracker.Api.Tests.Integration.Tests
         [Fact]
         public async Task PatchTask_ReturnsOk()
         {
-            var response = await _client.PatchAsync("/api/tasks/1", new StringContent("", Encoding.UTF8, "application/json"));
+            var createdTask = await CreateTaskAsync(
+                "Task to patch",
+                "Created before patch",
+                "High");
+
+            var response = await _client.PatchAsync($"/api/tasks/{createdTask.Id}", new StringContent("", Encoding.UTF8, "application/json"));
+
             Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+
+            var patchedTask = await response.Content.ReadFromJsonAsync<TaskItemResponse>();
+
+            Assert.NotNull(patchedTask);
+            Assert.Equal(createdTask.Id, patchedTask.Id);
+            Assert.Equal("Completed", patchedTask.Status);
+            Assert.NotNull(patchedTask.CompletedAtUtc);
         }
 
         [Fact]
@@ -127,15 +142,37 @@ namespace TaskTracker.Api.Tests.Integration.Tests
         [Fact]
         public async Task UpdateTask_ReturnsOk()
         {
-            var request = new
+            var createdTask = await CreateTaskAsync(
+                "Task to update",
+                "Created before update",
+                "High");
+
+            var updateRequest = new
             {
                 title = "Updated Learn integration testing",
                 description = "Send updated real HTTP request",
                 dueDate = "2026-07-20T00:00:00",
                 priority = "High"
             };
-            var response = await _client.PutAsJsonAsync("/api/tasks/1", request);
+
+            var response = await _client.PutAsJsonAsync($"/api/tasks/{createdTask.Id}", updateRequest);
+
             Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+
+            var updatedTask = await response.Content.ReadFromJsonAsync<TaskItemResponse>();
+
+            Assert.NotNull(updatedTask);
+            Assert.Equal(createdTask.Id, updatedTask.Id);
+            Assert.Equal("Updated Learn integration testing", updatedTask.Title);
+            Assert.Equal("Send updated real HTTP request", updatedTask.Description);
+            Assert.Equal("High", updatedTask.Priority);
+
+            var getResponse = await _client.GetAsync($"/api/tasks/{createdTask.Id}");
+            var fetchedTask = await getResponse.Content.ReadFromJsonAsync<TaskItemResponse>();
+
+            Assert.Equal(HttpStatusCode.OK, getResponse.StatusCode);
+            Assert.NotNull(fetchedTask);
+            Assert.Equal("Updated Learn integration testing", fetchedTask.Title);
         }
 
         [Fact]
@@ -155,8 +192,18 @@ namespace TaskTracker.Api.Tests.Integration.Tests
         [Fact]
         public async Task DeleteTask_ReturnsOk()
         {
-            var response = await _client.DeleteAsync("/api/tasks/2");
+            var createdTask = await CreateTaskAsync(
+                "Task to delete",
+                "Created before delete",
+                "High");
+
+            var response = await _client.DeleteAsync($"/api/tasks/{createdTask.Id}");
+
             Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+
+            var getResponse = await _client.GetAsync($"/api/tasks/{createdTask.Id}");
+
+            Assert.Equal(HttpStatusCode.NotFound, getResponse.StatusCode);
         }
 
         [Fact]
@@ -164,6 +211,27 @@ namespace TaskTracker.Api.Tests.Integration.Tests
         {
             var response = await _client.DeleteAsync("/api/tasks/200");
             Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        }
+
+        private async Task<TaskItemResponse> CreateTaskAsync(string title, string description, string priority)
+        {
+            var request = new
+            {
+                title,
+                description,
+                dueDate = "2026-07-20T00:00:00",
+                priority
+            };
+
+            var response = await _client.PostAsJsonAsync("/api/tasks", request);
+
+            Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+
+            var createdTask = await response.Content.ReadFromJsonAsync<TaskItemResponse>();
+
+            Assert.NotNull(createdTask);
+
+            return createdTask;
         }
 
     }
@@ -188,7 +256,7 @@ namespace TaskTracker.Api.Tests.Integration.Tests
                 using var scope = serviceProvider.CreateScope();
                 var dataContext = scope.ServiceProvider.GetRequiredService<TaskTrackerDataContext>();
 
-                dataContext.Database.EnsureCreated();
+                dataContext.Database.Migrate();
                 SeedTasks(dataContext);
             });
         }
@@ -211,20 +279,20 @@ namespace TaskTracker.Api.Tests.Integration.Tests
                     Id = 1,
                     Title = "Create a new Get API",
                     Description = "Creating a new Get API for the Task Item to list all elements",
-                    DueDate = DateTime.Now,
+                    DueDate = DateTime.UtcNow,
                     Priority = "High",
                     Status = "In Progress",
-                    CreatedAtUtc = DateTime.Now
+                    CreatedAtUtc = DateTime.UtcNow
                 },
                 new TaskItem
                 {
                     Id = 2,
                     Title = "Create a new Post API",
                     Description = "Creating a new Post API for creating a new Task Item",
-                    DueDate = DateTime.Now,
+                    DueDate = DateTime.UtcNow,
                     Priority = "Medium",
                     Status = "In Progress",
-                    CreatedAtUtc = DateTime.Now
+                    CreatedAtUtc = DateTime.UtcNow
                 });
 
             dataContext.SaveChanges();

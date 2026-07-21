@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using TaskTracker.Api.DTOs;
+using TaskTracker.Api.Models;
 using TaskTracker.Api.Services;
 
 namespace TaskTracker.Api.Controllers
@@ -20,7 +21,7 @@ namespace TaskTracker.Api.Controllers
         public async Task<IActionResult> GetAll()
         {
             var tasks = await _taskService.GetAllAsync();
-            return Ok(tasks);
+            return Ok(tasks.Select(ToResponse).ToList());
         }
 
         [HttpGet("{id}", Name = "GetTaskItem")]
@@ -30,14 +31,14 @@ namespace TaskTracker.Api.Controllers
             if (task is null)
                 return NotFound();
 
-            return Ok(task);
+            return Ok(ToResponse(task));
         }
 
         [HttpPost(Name = "CreateTaskItem")]
         public async Task<IActionResult> CreateTaskItem(CreateTaskRequest request)
         {
             var task = await _taskService.CreateTaskItemAsync(request);
-            return CreatedAtAction(nameof(GetByID), new { id = task.Id }, task);
+            return CreatedAtAction(nameof(GetByID), new { id = task.Id }, ToResponse(task));
         }
 
         [HttpPatch("{id}", Name = "PatchTask")]
@@ -47,7 +48,7 @@ namespace TaskTracker.Api.Controllers
             if (task is null)
                 return NotFound();
 
-            return Ok(task);
+            return Ok(ToResponse(task));
         }
 
         [HttpDelete("{id}", Name = "DeleteTask")]
@@ -67,7 +68,22 @@ namespace TaskTracker.Api.Controllers
             if (task is null)
                 return NotFound();
 
-            return Ok(task);
+            return Ok(ToResponse(task));
+        }
+
+        private static TaskItemResponse ToResponse(TaskItem task)
+        {
+            return new TaskItemResponse
+            {
+                Id = task.Id,
+                Title = task.Title,
+                Description = task.Description,
+                DueDate = task.DueDate,
+                Priority = task.Priority,
+                Status = task.Status,
+                CreatedAtUtc = task.CreatedAtUtc,
+                CompletedAtUtc = task.CompletedAtUtc
+            };
         }
     }
 }

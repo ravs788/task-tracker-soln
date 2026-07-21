@@ -8,7 +8,7 @@ namespace TaskTracker.Api.DTOs
         public int Id { get; set; }
 
         [JsonPropertyName("title")]
-        public string? Title { get; set; }
+        public string Title { get; set; } = string.Empty;
 
         [JsonPropertyName("description")]
         public string? Description { get; set; }
@@ -17,10 +17,10 @@ namespace TaskTracker.Api.DTOs
         public DateTime DueDate { get; set; }
 
         [JsonPropertyName("priority")]
-        public string? Priority { get; set; }
+        public string Priority { get; set; } = string.Empty;
 
         [JsonPropertyName("status")]
-        public string? Status { get; set; }
+        public string Status { get; set; } = string.Empty;
 
         [JsonPropertyName("createdAtUtc")]
         public DateTime CreatedAtUtc { get; set; }

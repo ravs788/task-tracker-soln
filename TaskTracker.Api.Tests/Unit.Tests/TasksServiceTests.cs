@@ -43,20 +43,20 @@ namespace TaskTracker.Api.Tests.Unit.Tests
                     Id = 1,
                     Title = "Create a new Get API",
                     Description = "Creating a new Get API for the Task Item to list all elements",
-                    DueDate = DateTime.Now,
+                    DueDate = DateTime.UtcNow,
                     Priority = "High",
                     Status = "In Progress",
-                    CreatedAtUtc = DateTime.Now
+                    CreatedAtUtc = DateTime.UtcNow
                 },
                 new TaskItem
                 {
                     Id = 2,
                     Title = "Create a new Post API",
                     Description = "Creating a new Post API for creating a new Task Item",
-                    DueDate = DateTime.Now,
+                    DueDate = DateTime.UtcNow,
                     Priority = "Medium",
                     Status = "In Progress",
-                    CreatedAtUtc = DateTime.Now
+                    CreatedAtUtc = DateTime.UtcNow
                 });
 
             _dataContext.SaveChanges();
