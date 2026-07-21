@@ -22,7 +22,7 @@ var app = builder.Build();
 using (var scope = app.Services.CreateScope())
 {
     var dataContext = scope.ServiceProvider.GetRequiredService<TaskTrackerDataContext>();
-    dataContext.Database.EnsureCreated();
+    dataContext.Database.Migrate();
 }
 
 // Configure the HTTP request pipeline.
