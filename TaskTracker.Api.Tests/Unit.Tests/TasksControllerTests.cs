@@ -69,11 +69,26 @@ namespace TaskTracker.Api.Tests.Unit.Tests
         [Fact]
         public async Task GetAll_ReturnsOkWithTasks()
         {
-            var result = await _controller.GetAll();
+            var result = await _controller.GetAll(new GetTaskRequest());
             var okResult = Assert.IsType<OkObjectResult>(result);
             var tasks = Assert.IsAssignableFrom<List<TaskItemResponse>>(okResult.Value);
 
             Assert.NotEmpty(tasks);
+        }
+
+        [Fact]
+        public async Task GetAll_ReturnsOkWithFilteredTasks()
+        {
+            var result = await _controller.GetAll(new GetTaskRequest
+            {
+                Priority = "High"
+            });
+
+            var okResult = Assert.IsType<OkObjectResult>(result);
+            var tasks = Assert.IsAssignableFrom<List<TaskItemResponse>>(okResult.Value);
+
+            Assert.Single(tasks);
+            Assert.All(tasks, task => Assert.Equal("High", task.Priority));
         }
 
         [Fact]
@@ -241,6 +256,76 @@ namespace TaskTracker.Api.Tests.Unit.Tests
             var validationResults = ValidateModel(request);
 
             Assert.Contains(validationResults, x => x.ErrorMessage == "Priority must be either of Low, Medium or High");
+        }
+
+        [Fact]
+        public void GetTaskRequest_IsInvalid_WhenStatusIsOutsideAllowedValues()
+        {
+            var request = new GetTaskRequest
+            {
+                Status = "Blocked"
+            };
+
+            var validationResults = ValidateModel(request);
+
+            Assert.Contains(validationResults, x => x.ErrorMessage == "Status must be either of Todo, In Progress or Completed");
+        }
+
+        [Fact]
+        public void GetTaskRequest_IsValid_WhenStatusIsAllowed()
+        {
+            var request = new GetTaskRequest
+            {
+                Status = "Completed"
+            };
+
+            var validationResults = ValidateModel(request);
+
+            Assert.DoesNotContain(validationResults, x => x.ErrorMessage == "Status must be either of Todo, In Progress or Completed");
+        }
+
+        [Theory]
+        [InlineData("Urgent", "Priority must be either of Low, Medium or High")]
+        public void GetTaskRequest_IsInvalid_WhenPriorityIsOutsideAllowedValues(string priority, string expectedErrorMessage)
+        {
+            var request = new GetTaskRequest
+            {
+                Priority = priority
+            };
+
+            var validationResults = ValidateModel(request);
+
+            Assert.Contains(validationResults, x => x.ErrorMessage == expectedErrorMessage);
+        }
+
+        [Theory]
+        [InlineData("description", "SortBy must be from id, title, dueDate, priority, createdAtUtc only")]
+        [InlineData("completedAtUtc", "SortBy must be from id, title, dueDate, priority, createdAtUtc only")]
+        public void GetTaskRequest_IsInvalid_WhenSortByIsOutsideAllowedValues(string sortBy, string expectedErrorMessage)
+        {
+            var request = new GetTaskRequest
+            {
+                SortBy = sortBy
+            };
+
+            var validationResults = ValidateModel(request);
+
+            Assert.Contains(validationResults, x => x.ErrorMessage == expectedErrorMessage);
+        }
+
+        [Theory]
+        [InlineData("ascending", "SortDirection must be from asc, desc only")]
+        [InlineData("sideways", "SortDirection must be from asc, desc only")]
+        public void GetTaskRequest_IsInvalid_WhenSortDirectionIsOutsideAllowedValues(string sortDirection, string expectedErrorMessage)
+        {
+            var request = new GetTaskRequest
+            {
+                SortDirection = sortDirection
+            };
+
+            var validationResults = ValidateModel(request);
+
+            Assert.Contains(validationResults, x => x.ErrorMessage == expectedErrorMessage);
         }
 
         private static List<ValidationResult> ValidateModel(object model)

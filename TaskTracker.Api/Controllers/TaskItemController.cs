@@ -18,9 +18,9 @@ namespace TaskTracker.Api.Controllers
         }
 
         [HttpGet(Name = "GetTaskItems")]
-        public async Task<IActionResult> GetAll()
+        public async Task<IActionResult> GetAll([FromQuery] GetTaskRequest request)
         {
-            var tasks = await _taskService.GetAllAsync();
+            var tasks = await _taskService.GetAllAsync(request);
             return Ok(tasks.Select(ToResponse).ToList());
         }
 

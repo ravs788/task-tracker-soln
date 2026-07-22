@@ -34,6 +34,46 @@ namespace TaskTracker.Api.Tests.Integration.Tests
         }
 
         [Fact]
+        public async Task GetAll_FiltersByPriority()
+        {
+            var response = await _client.GetAsync("/api/tasks?priority=High");
+
+            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+
+            var tasks = await response.Content.ReadFromJsonAsync<List<TaskItemResponse>>();
+
+            Assert.NotNull(tasks);
+            Assert.NotEmpty(tasks);
+            Assert.All(tasks, task => Assert.Equal("High", task.Priority));
+        }
+
+        [Fact]
+        public async Task GetAll_SortsByDueDateDescending()
+        {
+            var response = await _client.GetAsync("/api/tasks?sortBy=dueDate&sortDirection=desc");
+
+            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+
+            var tasks = await response.Content.ReadFromJsonAsync<List<TaskItemResponse>>();
+
+            Assert.NotNull(tasks);
+            Assert.True(tasks.Count >= 2);
+            AssertDueDatesAreSortedDescending(tasks);
+        }
+
+        [Theory]
+        [InlineData("/api/tasks?status=Blocked")]
+        [InlineData("/api/tasks?priority=Urgent")]
+        [InlineData("/api/tasks?sortBy=description")]
+        [InlineData("/api/tasks?sortDirection=sideways")]
+        public async Task GetAll_ReturnsBadRequest_WhenQueryParameterIsInvalid(string url)
+        {
+            var response = await _client.GetAsync(url);
+
+            Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        }
+
+        [Fact]
         public async Task GetByID_ReturnsOk_WhenCorrectId()
         {
             var response = await _client.GetAsync("/api/tasks/1");
@@ -234,6 +274,16 @@ namespace TaskTracker.Api.Tests.Integration.Tests
             return createdTask;
         }
 
+        private static void AssertDueDatesAreSortedDescending(IReadOnlyList<TaskItemResponse> tasks)
+        {
+            for (var i = 0; i < tasks.Count - 1; i++)
+            {
+                Assert.True(
+                    tasks[i].DueDate >= tasks[i + 1].DueDate,
+                    $"Expected task at index {i} with due date {tasks[i].DueDate:O} to be >= task at index {i + 1} with due date {tasks[i + 1].DueDate:O}.");
+            }
+        }
+
     }
 
     public class TaskApiTestFactory : WebApplicationFactory<Program>, IDisposable
@@ -279,7 +329,7 @@ namespace TaskTracker.Api.Tests.Integration.Tests
                     Id = 1,
                     Title = "Create a new Get API",
                     Description = "Creating a new Get API for the Task Item to list all elements",
-                    DueDate = DateTime.UtcNow,
+                    DueDate = new DateTime(2026, 7, 25),
                     Priority = "High",
                     Status = "In Progress",
                     CreatedAtUtc = DateTime.UtcNow
@@ -289,7 +339,7 @@ namespace TaskTracker.Api.Tests.Integration.Tests
                     Id = 2,
                     Title = "Create a new Post API",
                     Description = "Creating a new Post API for creating a new Task Item",
-                    DueDate = DateTime.UtcNow,
+                    DueDate = new DateTime(2026, 7, 20),
                     Priority = "Medium",
                     Status = "In Progress",
                     CreatedAtUtc = DateTime.UtcNow

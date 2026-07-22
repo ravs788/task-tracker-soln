@@ -1,6 +1,6 @@
 # TaskTracker Review Findings and Current Status
 
-Last updated: 2026-07-21 22:06 IST
+Last updated: 2026-07-22 23:23 IST
 
 This document captures the findings from the recent documentation, test, coverage, and C#/.NET reviews of the TaskTracker API project. It is intended as a living status note for what has been resolved and what remains.
 
@@ -9,16 +9,22 @@ This document captures the findings from the recent documentation, test, coverag
 | Check | Status | Notes |
 |---|---|---|
 | Build | Passing | `dotnet build TaskTracker.Api.Tests/TaskTracker.Api.Tests.csproj` completed with 0 warnings and 0 errors. |
-| Unit tests | Passing | 28 unit tests passed. |
-| Unit coverage | Passing with coverage settings | Unit-test coverage was generated with `--settings coverlet.runsettings`; generated files, migrations, design-time code, and startup code are excluded. |
-| Integration tests | Passing locally | Local terminal run was reported passing. Integration tests still hang in the Codex session during execution/discovery. |
+| Unit tests | Passing | 44 unit tests passed. |
+| Unit coverage | Passing with coverage settings | Unit-test coverage was generated with `--settings coverlet.runsettings`; generated files, migrations, design-time code, and startup code are excluded. Latest focused unit run produced 100% line coverage and 86% branch coverage. |
+| Integration tests | Passing locally | Invalid query-parameter integration test was validated locally by the user. Codex session still hangs on focused integration runs. |
 | Playwright API tests | Not run in latest review | These require the API to be running separately at `http://localhost:5120`. |
-| README | Updated | README now reflects EF Core migrations and current next steps. |
+| README | Updated | README now shows 44 unit tests, includes `GetTaskRequest`, and documents query-parameter validation. |
 
 ## Review comments status
 
 | # | Review added at | Review addressed at | Review comment | Status | Details | Evidence / next action |
 |---|---|---|---|---|---|---|
+| 23 | 2026-07-22 23:14 IST | 2026-07-22 23:14 IST | README drift after query validation and sorting-test hardening | <span style="color: green; font-weight: 600;">Completed</span> | README still showed 33 unit tests, did not list `GetTaskRequest`, and still listed query-parameter validation / sorting-test hardening as future work even though those items had been implemented. | README now shows 44 unit tests, lists `GetTaskRequest`, documents valid query parameters, includes a filtering/sorting request example, and updates the next-step list. |
+| 22 | 2026-07-22 23:14 IST | 2026-07-22 23:23 IST | Playwright API tests create persistent tasks without cleanup | <span style="color: green; font-weight: 600;">Completed</span> | The Playwright API tests run against a real API and local SQLite database. Several tests create tasks with unique titles but previously did not delete them, so repeated E2E runs could keep adding rows to the developer database. | Playwright API tests now track created task IDs and attempt cleanup in `DisposeAsync`; `204 No Content` and `404 Not Found` are both treated as acceptable cleanup outcomes because the delete test removes its own task. Build passed and the unit slice still passes 44/44. |
+| 21 | 2026-07-22 23:14 IST | 2026-07-22 23:21 IST | Service tests do not cover every supported sorting branch | <span style="color: green; font-weight: 600;">Completed</span> | `GetTaskRequest` allows sorting by `id`, `title`, `dueDate`, `priority`, and `createdAtUtc`, but unit tests previously proved only due-date ascending/descending. | Added focused `TaskService` tests for default ID ordering, title sorting, priority sorting, created-at sorting, and combined filtering plus sorting. Unit tests now pass: 44/44. Coverage improved to 100% line coverage and 86% branch coverage for the focused unit coverage run. |
+| 20 | 2026-07-22 22:12 IST | 2026-07-22 22:13 IST | README and review status drift after filtering/sorting work | <span style="color: green; font-weight: 600;">Completed</span> | README previously said 28 unit tests were passing and listed filtering/sorting as a future next step, while the unit test run at that time had 33 passing tests and filtering/sorting had been implemented at least partially. | The original README drift was corrected. Later README drift from the next test-count increase is tracked separately in finding #23. |
+| 19 | 2026-07-22 22:12 IST | 2026-07-22 23:14 IST | Sorting tests only prove the first adjacent pair, not the full response order | <span style="color: green; font-weight: 600;">Completed</span> | Integration and Playwright sorting tests previously asserted only `tasks[0].DueDate >= tasks[1].DueDate`. That could pass even if later records were out of order. | Integration and Playwright tests now use `AssertDueDatesAreSortedDescending` to check the full returned sequence; the Playwright test also filters to the unique tasks created by that test before asserting order. |
+| 18 | 2026-07-22 22:12 IST | 2026-07-22 22:48 IST | Query parameters for filtering and sorting are not validated | <span style="color: green; font-weight: 600;">Completed</span> | `GetTaskRequest` previously accepted arbitrary `status`, `priority`, `sortBy`, and `sortDirection`; `TaskService` could silently return empty results for unknown filters or fall back to `Id` ordering for unknown `sortBy`. | Added DTO validation for status, priority, sortBy, and sortDirection; added unit tests for invalid query values; added HTTP integration tests expecting `400 Bad Request`; user validated the focused integration test locally. |
 | 17 | 2026-07-21 21:50 IST | — | `APITestConfigTests` leave temporary files behind | Open / low severity | The new config tests create temporary `.properties` files under the OS temp folder and do not delete them. The behavior is correct, but repeated runs can leave small test artifacts. | Use `try/finally`, `IDisposable`, or a per-test temp directory cleanup helper. |
 | 16 | 2026-07-21 21:50 IST | 2026-07-21 22:06 IST | Coverage report includes generated and low-signal files | <span style="color: green; font-weight: 600;">Completed</span> | The generated coverage report included source-generated `obj` files, EF migrations, and startup/design-time code, making the raw line-rate noisy. | Added `coverlet.runsettings`; coverage now excludes generated files, migrations, design-time code, and `Program.cs`. Verified with `dotnet test ... --collect:"XPlat Code Coverage" --settings coverlet.runsettings`. |
 | 15 | 2026-07-21 21:50 IST | 2026-07-21 21:52 IST | README next-step section is stale | <span style="color: green; font-weight: 600;">Completed</span> | README listed response DTO mapping, stronger integration assertions, and API config tests as next steps even though those items were already completed. | README current learning status now lists those items as completed, and the next-step list now focuses on remaining work. |
@@ -39,5 +45,5 @@ This document captures the findings from the recent documentation, test, coverag
 
 ## Recommended next work
 
-1. Add filtering and sorting to `GET /api/tasks`.
-2. Improve validation and error response shape.
+1. Improve validation and error response shape.
+2. Clean up `APITestConfigTests` temporary files.

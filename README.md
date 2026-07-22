@@ -1,78 +1,140 @@
 # TaskTracker API
 
-TaskTracker API is a learning-focused ASP.NET Core Web API for managing personal tasks. It started as an in-memory CRUD API and has been gradually evolved into a more realistic backend with a service layer, DTO validation, SQLite persistence, async EF Core data access, Swagger, and multiple layers of automated tests.
+<!--
+  BADGES: grouped like the reference README style:
+  1. Repo metadata
+  2. Technology stack
+  3. Current project status
+-->
 
-The project is intentionally small, but it is structured to practice the same ideas used in production APIs.
+<!-- 1. Repo Metadata -->
+[![Issues](https://img.shields.io/github/issues/ravs788/task-tracker-soln)](https://github.com/ravs788/task-tracker-soln/issues)
+[![Stars](https://img.shields.io/github/stars/ravs788/task-tracker-soln?style=social)](https://github.com/ravs788/task-tracker-soln/stargazers)
+[![Forks](https://img.shields.io/github/forks/ravs788/task-tracker-soln?style=social)](https://github.com/ravs788/task-tracker-soln/network/members)
+[![Last Commit](https://img.shields.io/github/last-commit/ravs788/task-tracker-soln)](https://github.com/ravs788/task-tracker-soln/commits/main)
 
-## What this API does
+<!-- 2. Technology Stack -->
+![.NET](https://img.shields.io/badge/.NET-10.0-512BD4?logo=dotnet&logoColor=white)
+![ASP.NET Core](https://img.shields.io/badge/API-ASP.NET_Core-6f42c1)
+![EF Core](https://img.shields.io/badge/data-EF_Core-2ea44f)
+![SQLite](https://img.shields.io/badge/database-SQLite-003B57?logo=sqlite&logoColor=white)
+![Swagger](https://img.shields.io/badge/docs-Swagger-85EA2D?logo=swagger&logoColor=black)
+![xUnit](https://img.shields.io/badge/tests-xUnit-blue)
+![Playwright](https://img.shields.io/badge/API_tests-Playwright-45ba4b?logo=playwright&logoColor=white)
 
-The API supports basic task management:
+<!-- 3. Current Status -->
+![Build](https://img.shields.io/badge/build-passing-brightgreen)
+![Unit Tests](https://img.shields.io/badge/unit_tests-44_passing-brightgreen)
+![Coverage](https://img.shields.io/badge/coverage-configured-blue)
+![Learning Project](https://img.shields.io/badge/project-learning_focused-ff69b4)
 
-- List all tasks
-- Get a task by ID
-- Create a task
-- Update a task
-- Mark a task as completed
-- Delete a task
+---
 
-Each task has:
+## 🚀 About
 
-- `id`
-- `title`
-- `description`
-- `dueDate`
-- `priority`
-- `status`
-- `createdAtUtc`
-- `completedAtUtc`
+**TaskTracker API** is a learning-focused ASP.NET Core Web API for managing personal tasks.
 
-## Tech stack
+It started as a small CRUD API and has been gradually evolved into a more production-shaped backend with:
 
-- .NET 10
-- ASP.NET Core Web API
-- Controllers
-- Entity Framework Core
-- SQLite
-- Swagger / Swashbuckle
-- xUnit
-- ASP.NET Core integration testing with `WebApplicationFactory`
-- Playwright API testing
+- controller-based HTTP endpoints;
+- request and response DTOs;
+- validation;
+- service-layer business logic;
+- SQLite persistence with EF Core;
+- EF Core migrations;
+- async database access;
+- Swagger/OpenAPI;
+- unit, integration, and Playwright API tests;
+- review tracking and learning-progress documentation.
 
-## Project structure
+The goal is not to build a giant app. The goal is better: build a small app carefully enough that the real backend concepts become visible.
+
+---
+
+## ✨ Features
+
+- ✅ Create, read, update, complete, and delete tasks
+- ✅ Server-assigned IDs and timestamps
+- ✅ `CreatedAtUtc` and nullable `CompletedAtUtc`
+- ✅ Request DTOs for create/update operations
+- ✅ Response DTOs for public API responses
+- ✅ Title validation
+- ✅ Priority validation: `Low`, `Medium`, or `High`
+- ✅ Filtering and sorting for `GET /api/tasks`
+- ✅ SQLite-backed persistence
+- ✅ EF Core migrations
+- ✅ Swagger UI for manual API exploration
+- ✅ Unit tests for controllers, service layer, DTO validation, and config loading
+- ✅ Integration tests using `WebApplicationFactory`
+- ✅ Playwright API tests against a real running API
+- ✅ Coverage settings to exclude generated/low-signal files
+- ✅ Review playbook and review findings tracker
+
+---
+
+## 🧱 Tech Stack
+
+| Area | Technology |
+|---|---|
+| Runtime | .NET 10 |
+| API framework | ASP.NET Core Web API |
+| API style | Controllers |
+| Persistence | SQLite |
+| ORM | Entity Framework Core |
+| API docs | Swagger / Swashbuckle |
+| Unit tests | xUnit |
+| Integration tests | ASP.NET Core `WebApplicationFactory` |
+| External API tests | Playwright API testing |
+| Coverage | Coverlet / XPlat Code Coverage |
+
+---
+
+## 📂 Project Structure
 
 ```text
 TaskTrackerProject/
+│
 ├── TaskTracker.Api/
 │   ├── Controllers/
 │   │   └── TaskItemController.cs
 │   ├── Data/
-│   │   └── TaskTrackerDataContext.cs
+│   │   ├── TaskTrackerDataContext.cs
+│   │   └── TaskTrackerDesignTimeDataContextFactory.cs
 │   ├── DTOs/
 │   │   ├── CreateTaskRequest.cs
+│   │   ├── GetTaskRequest.cs
 │   │   ├── UpdateTaskRequest.cs
 │   │   └── TaskItemResponse.cs
 │   ├── Models/
 │   │   └── TaskItem.cs
 │   ├── Migrations/
 │   │   ├── *_InitialCreate.cs
-│   │   ├── *_InitialCreate.Designer.cs
+│   │   ├── *_AddressedReviewComments.cs
 │   │   └── TaskTrackerDataContextModelSnapshot.cs
 │   ├── Services/
 │   │   └── TaskService.cs
 │   ├── Program.cs
 │   └── appsettings.json
 │
-└── TaskTracker.Api.Tests/
-    ├── Unit.Tests/
-    ├── Integration.Tests/
-    ├── E2E.Tests/
-    ├── Config/
-    └── testsettings.properties
+├── TaskTracker.Api.Tests/
+│   ├── Unit.Tests/
+│   ├── Integration.Tests/
+│   ├── E2E.Tests/
+│   ├── Config/
+│   └── testsettings.properties
+│
+├── docs/
+│   ├── review-findings-and-status.md
+│   └── review-playbook.md
+│
+├── coverlet.runsettings
+├── .gitignore
+└── README.md
 ```
 
-## Architecture overview
+---
 
-The current architecture is:
+## 🏛️ Architecture Overview
 
 ```text
 HTTP request
@@ -86,102 +148,18 @@ TaskTrackerDataContext
 SQLite database
 ```
 
-### Controller layer
+| Layer | Responsibility |
+|---|---|
+| `TasksController` | Routes, HTTP status codes, request DTOs, response DTOs |
+| `TaskService` | Task behavior: create, update, complete, delete, fetch |
+| `TaskTrackerDataContext` | EF Core database access |
+| SQLite | Local persisted task data |
 
-`TasksController` handles HTTP concerns:
+The controller does not directly talk to the database. That keeps HTTP concerns separate from task behavior and persistence.
 
-- route mapping
-- status codes
-- request DTOs
-- returning API responses
+---
 
-It does not directly talk to the database.
-
-### Service layer
-
-`TaskService` contains task behavior:
-
-- get all tasks
-- get by ID
-- create task
-- update task
-- mark completed
-- delete task
-
-It uses async EF Core methods such as:
-
-- `ToListAsync`
-- `FirstOrDefaultAsync`
-- `AddAsync`
-- `SaveChangesAsync`
-
-### Data layer
-
-`TaskTrackerDataContext` is the EF Core database context. It exposes the task table through:
-
-```csharp
-public DbSet<TaskItem> taskItems { get; set; }
-```
-
-The SQLite connection string is configured in `TaskTracker.Api/appsettings.json`:
-
-```json
-{
-  "ConnectionStrings": {
-    "TaskTrackerDb": "Data Source=Data/tasktracker.db"
-  }
-}
-```
-
-The app uses EF Core migrations to manage the SQLite schema. At startup, `Program.cs` calls:
-
-```csharp
-dataContext.Database.Migrate();
-```
-
-That applies any pending migrations to the configured SQLite database.
-
-Migration files are source code and should be committed. The local SQLite database file should not be committed.
-
-## Database setup and migrations
-
-The local SQLite database is created from EF Core migrations.
-
-From the API project folder:
-
-```bash
-cd "/Users/ravishankar/Documents/Learning/Career Growth/TaskTrackerProject/TaskTracker.Api"
-```
-
-Create a migration after model/schema changes:
-
-```bash
-/usr/local/share/dotnet/dotnet ef migrations add MigrationName
-```
-
-Apply migrations to the local SQLite database:
-
-```bash
-/usr/local/share/dotnet/dotnet ef database update
-```
-
-For example, the current initial migration creates the `taskItems` table.
-
-Do commit:
-
-```text
-TaskTracker.Api/Migrations/
-```
-
-Do not commit:
-
-```text
-TaskTracker.Api/Data/tasktracker.db
-TaskTracker.Api/Data/tasktracker.db-shm
-TaskTracker.Api/Data/tasktracker.db-wal
-```
-
-## API endpoints
+## 📌 API Endpoints
 
 Base URL when running locally:
 
@@ -189,16 +167,52 @@ Base URL when running locally:
 http://localhost:5120
 ```
 
-| Method | Endpoint | Purpose |
-|---|---|---|
-| GET | `/api/tasks` | Get all tasks |
-| GET | `/api/tasks/{id}` | Get one task by ID |
-| POST | `/api/tasks` | Create a new task |
-| PUT | `/api/tasks/{id}` | Update an existing task |
-| PATCH | `/api/tasks/{id}` | Mark a task as completed |
-| DELETE | `/api/tasks/{id}` | Delete a task |
+| Method | Endpoint | Purpose | Success |
+|---|---|---|---|
+| `GET` | `/api/tasks` | Get tasks, optionally filtered and sorted | `200 OK` |
+| `GET` | `/api/tasks/{id}` | Get one task by ID | `200 OK` |
+| `POST` | `/api/tasks` | Create a new task | `201 Created` |
+| `PUT` | `/api/tasks/{id}` | Update an existing task | `200 OK` |
+| `PATCH` | `/api/tasks/{id}` | Mark a task as completed | `200 OK` |
+| `DELETE` | `/api/tasks/{id}` | Delete a task | `204 No Content` |
 
-## Request examples
+---
+
+## 🧾 Task Shape
+
+Each task response contains:
+
+| Field | Type | Notes |
+|---|---|---|
+| `id` | `int` | Assigned by the API |
+| `title` | `string` | Required |
+| `description` | `string?` | Optional |
+| `dueDate` | `DateTime` | Task due date |
+| `priority` | `string` | `Low`, `Medium`, or `High` |
+| `status` | `string` | Usually `Todo` or `Completed` |
+| `createdAtUtc` | `DateTime` | Assigned by the API |
+| `completedAtUtc` | `DateTime?` | Null until completed |
+
+---
+
+## 📨 Request Examples
+
+### Get tasks with filtering and sorting
+
+```http
+GET /api/tasks?status=Completed&priority=High&sortBy=dueDate&sortDirection=desc
+```
+
+Supported query parameters:
+
+| Query parameter | Example | Purpose |
+|---|---|---|
+| `status` | `Completed` | Return tasks with a matching status |
+| `priority` | `High` | Return tasks with a matching priority |
+| `sortBy` | `dueDate` | Sort by a supported task field |
+| `sortDirection` | `desc` | Sort ascending or descending |
+
+If no query parameters are provided, the API returns tasks ordered by `id`.
 
 ### Create a task
 
@@ -268,16 +282,26 @@ Successful response:
 204 No Content
 ```
 
-## Validation rules
+---
 
-Create and update requests currently validate:
+## 🛡️ Validation Rules
 
-- `title` is required
-- `priority` is required
-- `priority` must be one of:
-  - `Low`
-  - `Medium`
-  - `High`
+Create and update requests validate:
+
+| Field | Rule |
+|---|---|
+| `title` | Required |
+| `priority` | Required |
+| `priority` | Must be `Low`, `Medium`, or `High` |
+
+`GET /api/tasks` query parameters validate:
+
+| Query parameter | Rule |
+|---|---|
+| `status` | Optional; must be `Todo`, `In Progress`, or `Completed` |
+| `priority` | Optional; must be `Low`, `Medium`, or `High` |
+| `sortBy` | Optional; must be `id`, `title`, `dueDate`, `priority`, or `createdAtUtc` |
+| `sortDirection` | Optional; must be `asc` or `desc` |
 
 Invalid requests return:
 
@@ -285,7 +309,62 @@ Invalid requests return:
 400 Bad Request
 ```
 
-## Running the API
+---
+
+## 🗄️ Database & Migrations
+
+The app uses SQLite with EF Core migrations.
+
+Connection string:
+
+```json
+{
+  "ConnectionStrings": {
+    "TaskTrackerDb": "Data Source=Data/tasktracker.db"
+  }
+}
+```
+
+At startup, the API applies pending migrations:
+
+```csharp
+dataContext.Database.Migrate();
+```
+
+### Create a migration
+
+From the API project folder:
+
+```bash
+cd "/Users/ravishankar/Documents/Learning/Career Growth/TaskTrackerProject/TaskTracker.Api"
+/usr/local/share/dotnet/dotnet ef migrations add MigrationName
+```
+
+### Apply migrations
+
+```bash
+/usr/local/share/dotnet/dotnet ef database update
+```
+
+### Git rule
+
+Commit migration files:
+
+```text
+TaskTracker.Api/Migrations/
+```
+
+Do not commit local SQLite database files:
+
+```text
+TaskTracker.Api/Data/tasktracker.db
+TaskTracker.Api/Data/tasktracker.db-shm
+TaskTracker.Api/Data/tasktracker.db-wal
+```
+
+---
+
+## ▶️ Running the API
 
 From the API project folder:
 
@@ -306,9 +385,9 @@ The app should start at:
 http://localhost:5120
 ```
 
-On startup, the app applies pending EF Core migrations automatically using the configured SQLite connection string.
+---
 
-## Swagger
+## 📚 Swagger
 
 When the app is running in Development mode, Swagger is available at:
 
@@ -316,32 +395,45 @@ When the app is running in Development mode, Swagger is available at:
 http://localhost:5120/swagger
 ```
 
-Swagger is useful for manually exploring and testing the API without writing curl commands.
+Use Swagger to manually explore the API without writing curl commands.
 
-## Running tests
+---
 
-The test project contains three useful test layers.
+## 🧪 Testing
+
+The test project has three layers.
+
+| Layer | Purpose | Requires API running? |
+|---|---|---|
+| Unit tests | Test controller/service/config behavior directly | No |
+| Integration tests | Exercise the API through in-memory test hosting | No |
+| Playwright API tests | Hit a real running API process | Yes |
 
 ### Unit tests
-
-Unit tests check controller/service behavior directly.
 
 ```bash
 cd "/Users/ravishankar/Documents/Learning/Career Growth/TaskTrackerProject"
 /usr/local/share/dotnet/dotnet test TaskTracker.Api.Tests/TaskTracker.Api.Tests.csproj --filter "FullyQualifiedName~Unit.Tests"
 ```
 
+Current unit-test status:
+
+```text
+44 passing
+```
+
 ### Integration tests
 
-Integration tests use ASP.NET Core test hosting and exercise the API through HTTP-style calls without needing the external app to be running.
-
 ```bash
+cd "/Users/ravishankar/Documents/Learning/Career Growth/TaskTrackerProject"
 /usr/local/share/dotnet/dotnet test TaskTracker.Api.Tests/TaskTracker.Api.Tests.csproj --filter "FullyQualifiedName~Integration.Tests"
 ```
 
+Integration tests use `WebApplicationFactory` and an in-memory SQLite database.
+
 ### Playwright API tests
 
-Playwright API tests call a real running API at the URL configured in:
+Playwright API tests call a real API at the URL configured in:
 
 ```text
 TaskTracker.Api.Tests/testsettings.properties
@@ -354,62 +446,104 @@ baseUrl=http://localhost:5120
 timeoutMs=30000
 ```
 
-Start the API first:
+Terminal 1 — start the API:
 
 ```bash
 cd "/Users/ravishankar/Documents/Learning/Career Growth/TaskTrackerProject/TaskTracker.Api"
 /usr/local/share/dotnet/dotnet run
 ```
 
-Then, in another terminal:
+Terminal 2 — run Playwright API tests:
 
 ```bash
 cd "/Users/ravishankar/Documents/Learning/Career Growth/TaskTrackerProject"
 /usr/local/share/dotnet/dotnet test TaskTracker.Api.Tests/TaskTracker.Api.Tests.csproj --filter "FullyQualifiedName~TaskTrackerAPITests"
 ```
 
-If these tests fail with `ECONNREFUSED`, it usually means the API is not running at `http://localhost:5120`.
+If these fail with `ECONNREFUSED`, the API is probably not running at `http://localhost:5120`.
 
-Because these tests depend on a separately running API process, run them separately from the normal unit/integration test loop.
+---
 
-## Review workflow
+## 📊 Coverage
+
+Coverage is configured with:
+
+```text
+coverlet.runsettings
+```
+
+Run unit tests with coverage:
+
+```bash
+cd "/Users/ravishankar/Documents/Learning/Career Growth/TaskTrackerProject"
+/usr/local/share/dotnet/dotnet test TaskTracker.Api.Tests/TaskTracker.Api.Tests.csproj \
+  --filter "FullyQualifiedName~Unit.Tests" \
+  --collect:"XPlat Code Coverage" \
+  --settings coverlet.runsettings
+```
+
+The settings file excludes generated or low-signal files such as:
+
+- `obj/**/*.cs`
+- EF Core migrations
+- designer files
+- EF design-time factory
+- `Program.cs`
+
+---
+
+## 🔍 Review Workflow
 
 For major changes, use the project review playbook:
 
 [Review Playbook](docs/review-playbook.md)
 
-Use it when you ask Codex to “review the code” or after meaningful changes to API behavior, EF Core migrations, DTOs, tests, dependencies, or documentation.
+Current review status is tracked here:
 
-## Current learning status
+[Review Findings and Current Status](docs/review-findings-and-status.md)
 
-Completed so far:
+Use the playbook after meaningful changes to:
 
-- ASP.NET Core Web API project
-- Controller-based CRUD endpoints
-- Swagger setup
-- Request DTOs
-- Basic validation
-- Service layer
-- SQLite persistence with EF Core
-- EF Core initial migration
-- Async service/controller methods
-- Unit tests
-- Integration tests
-- Playwright API tests
-- Response DTO mapping for API responses
-- Stronger integration assertions for create/update/patch/delete behavior
-- Unit tests for API test config loading
-- `.gitignore` cleanup for generated files
+- API behavior;
+- EF Core migrations;
+- DTOs;
+- tests;
+- dependencies;
+- documentation.
 
-Good next steps:
+---
 
-- Add filtering and sorting to `GET /api/tasks`
-- Align integration tests with `TaskItemResponse` as the public API contract
-- Make `TaskItemResponse` nullability match the current required response fields
-- Improve error response shape
-- Add coverage configuration to reduce generated-file noise
+## 🧭 Current Learning Status
 
-## Git notes
+### Completed so far
+
+- ✅ ASP.NET Core Web API project
+- ✅ Controller-based CRUD endpoints
+- ✅ Swagger setup
+- ✅ Request DTOs
+- ✅ Response DTOs
+- ✅ Basic validation
+- ✅ Service layer
+- ✅ SQLite persistence with EF Core
+- ✅ EF Core migrations
+- ✅ Async service/controller methods
+- ✅ Unit tests
+- ✅ Integration tests
+- ✅ Playwright API tests
+- ✅ Filtering and sorting for `GET /api/tasks`
+- ✅ Coverage settings
+- ✅ Review playbook and review findings tracker
+- ✅ `.gitignore` cleanup for generated files
+
+### Good next steps
+
+- 🔜 Improve validation and error response shape
+- 🔜 Clean up remaining low-severity review comments
+- 🔜 Rerun the standard review playbook after the next feature slice
+
+---
+
+## 🧹 Git Notes
 
 Generated files should not be committed. The `.gitignore` excludes:
 
@@ -420,10 +554,22 @@ Generated files should not be committed. The `.gitignore` excludes:
 - Playwright generated output
 - IDE and OS-specific files
 
-Before committing, check:
+Before committing:
 
 ```bash
 git status
 ```
 
-Only source files, project files, configs, and documentation should normally be staged.
+Only source files, project files, configs, migrations, and documentation should normally be staged.
+
+---
+
+## 🌱 Why this project exists
+
+This is a hands-on C#/.NET learning project. It is intentionally small, but each step adds a real backend engineering concept:
+
+```text
+CRUD → validation → service layer → persistence → async → tests → review discipline
+```
+
+Small app, serious reps. That’s the whole charm.

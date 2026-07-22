@@ -61,6 +61,8 @@ Expected checks:
 /usr/local/share/dotnet/dotnet build TaskTracker.Api.Tests/TaskTracker.Api.Tests.csproj
 ```
 
+Run build and test checks sequentially for the same project output folder. Do not run `dotnet build` and `dotnet test` in parallel against `TaskTracker.Api.Tests`, because MSBuild can race on generated files such as `MvcTestingAppManifest.json`.
+
 ### 2. Test review
 
 Skill:
@@ -76,6 +78,12 @@ Use this for:
 - missing failure paths;
 - brittle shared state;
 - whether integration and Playwright tests prove real behavior.
+
+Extra TaskTracker test review checks:
+
+- Sorting tests should assert the full returned sequence, not only the first pair.
+- Playwright API tests that create data against the real SQLite database should either clean up that data or use uniquely filterable test data so repeated runs remain predictable.
+- When `GetTaskRequest` adds a new supported `sortBy` or filter value, add at least one focused service or integration test for that branch.
 
 Expected checks:
 

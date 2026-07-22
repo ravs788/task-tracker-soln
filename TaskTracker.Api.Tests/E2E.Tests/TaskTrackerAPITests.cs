@@ -10,6 +10,7 @@ namespace TaskTracker.Api.Tests.E2E.Tests
         private IPlaywright _playwright = null!;
         private IAPIRequestContext _request = null!;
         private APITestConfig _testConfig = null!;
+        private readonly List<int> _createdTaskIds = new();
 
         public async Task InitializeAsync()
         {
@@ -25,6 +26,8 @@ namespace TaskTracker.Api.Tests.E2E.Tests
 
         public async Task DisposeAsync()
         {
+            await DeleteCreatedTasksAsync();
+
             await _request.DisposeAsync();
             _playwright.Dispose();
         }
@@ -37,6 +40,30 @@ namespace TaskTracker.Api.Tests.E2E.Tests
             Console.WriteLine(responseJson);
 
             Assert.Equal((int)HttpStatusCode.OK, response.Status);
+        }
+
+        [Fact]
+        public async Task GetTasks_SortsByDueDateDescending()
+        {
+            var titlePrefix = $"Sort test task {Guid.NewGuid()}";
+
+            await CreateTaskAsync($"{titlePrefix} older", new DateTime(2026, 11, 20));
+            await CreateTaskAsync($"{titlePrefix} newer", new DateTime(2026, 12, 20));
+
+            var response = await _request.GetAsync("/api/tasks?sortBy=dueDate&sortDirection=desc");
+
+            Assert.Equal((int)HttpStatusCode.OK, response.Status);
+
+            var tasks = await response.JsonAsync<List<TaskItemResponse>>();
+
+            Assert.NotNull(tasks);
+
+            var testTasks = tasks
+                .Where(task => task.Title.StartsWith(titlePrefix, StringComparison.Ordinal))
+                .ToList();
+
+            Assert.Equal(2, testTasks.Count);
+            AssertDueDatesAreSortedDescending(testTasks);
         }
 
         [Fact]
@@ -65,20 +92,13 @@ namespace TaskTracker.Api.Tests.E2E.Tests
         [Fact]
         public async Task CreateTask_ReturnsCreated()
         {
+            var createdTask = await CreateTaskAsync("Newly Created Task");
 
-            var response = await _request.PostAsync("/api/tasks", new()
-            {
-                DataObject = new
-                {
-                    Title = "Newly Created Task",
-                    Description = "Newly Created Task",
-                    DueDate = new DateTime(2026, 11, 20),
-                    Priority = "Medium"
-                }
-            });
-
-            Assert.Equal((int)HttpStatusCode.Created, response.Status);
-
+            Assert.True(createdTask.Id > 0);
+            Assert.StartsWith("Newly Created Task", createdTask.Title, StringComparison.Ordinal);
+            Assert.Equal("Created by Playwright API test", createdTask.Description);
+            Assert.Equal("Medium", createdTask.Priority);
+            Assert.Equal("Todo", createdTask.Status);
         }
 
         [Fact]
@@ -206,13 +226,18 @@ namespace TaskTracker.Api.Tests.E2E.Tests
 
         private async Task<TaskItemResponse> CreateTaskAsync(string titlePrefix)
         {
+            return await CreateTaskAsync(titlePrefix, new DateTime(2026, 11, 20));
+        }
+
+        private async Task<TaskItemResponse> CreateTaskAsync(string titlePrefix, DateTime dueDate)
+        {
             var response = await _request.PostAsync("/api/tasks", new()
             {
                 DataObject = new
                 {
                     Title = $"{titlePrefix} {Guid.NewGuid()}",
                     Description = "Created by Playwright API test",
-                    DueDate = new DateTime(2026, 11, 20),
+                    DueDate = dueDate,
                     Priority = "Medium"
                 }
             });
@@ -222,8 +247,40 @@ namespace TaskTracker.Api.Tests.E2E.Tests
             var createdTask = await response.JsonAsync<TaskItemResponse>();
 
             Assert.NotNull(createdTask);
+            _createdTaskIds.Add(createdTask.Id);
 
             return createdTask;
+        }
+
+        private async Task DeleteCreatedTasksAsync()
+        {
+            foreach (var taskId in _createdTaskIds.Distinct())
+            {
+                try
+                {
+                    var response = await _request.DeleteAsync($"/api/tasks/{taskId}");
+
+                    if (response.Status != (int)HttpStatusCode.NoContent
+                        && response.Status != (int)HttpStatusCode.NotFound)
+                    {
+                        Console.WriteLine($"Cleanup could not delete task {taskId}. Status: {response.Status}");
+                    }
+                }
+                catch (Exception exception)
+                {
+                    Console.WriteLine($"Cleanup could not delete task {taskId}. Error: {exception.Message}");
+                }
+            }
+        }
+
+        private static void AssertDueDatesAreSortedDescending(IReadOnlyList<TaskItemResponse> tasks)
+        {
+            for (var i = 0; i < tasks.Count - 1; i++)
+            {
+                Assert.True(
+                    tasks[i].DueDate >= tasks[i + 1].DueDate,
+                    $"Expected task at index {i} with due date {tasks[i].DueDate:O} to be >= task at index {i + 1} with due date {tasks[i + 1].DueDate:O}.");
+            }
         }
 
     }
