@@ -94,8 +94,11 @@ The goal is not to build a giant app. The goal is better: build a small app care
 ```text
 TaskTrackerProject/
 │
+├── TaskTracker.slnx
+│
 ├── TaskTracker.Api/
 │   ├── Controllers/
+│   │   ├── HealthController.cs
 │   │   └── TaskItemController.cs
 │   ├── Data/
 │   │   ├── TaskTrackerDataContext.cs
@@ -103,8 +106,10 @@ TaskTrackerProject/
 │   ├── DTOs/
 │   │   ├── CreateTaskRequest.cs
 │   │   ├── GetTaskRequest.cs
+│   │   ├── HealthResponse.cs
+│   │   ├── TaskItemResponse.cs
 │   │   ├── UpdateTaskRequest.cs
-│   │   └── TaskItemResponse.cs
+│   │   └── ...
 │   ├── Models/
 │   │   └── TaskItem.cs
 │   ├── Migrations/
@@ -134,7 +139,64 @@ TaskTrackerProject/
 
 ---
 
+## 🧩 Solution Entry Point
+
+The repo is wrapped by:
+
+```text
+TaskTracker.slnx
+```
+
+It includes:
+
+```text
+TaskTracker.Api/TaskTracker.Api.csproj
+TaskTracker.Api.Tests/TaskTracker.Api.Tests.csproj
+```
+
+Use the solution file when you want to work with the API and tests together:
+
+```bash
+cd "/Users/ravishankar/Documents/Learning/Career Growth/TaskTrackerProject"
+/usr/local/share/dotnet/dotnet sln TaskTracker.slnx list
+/usr/local/share/dotnet/dotnet build TaskTracker.slnx
+```
+
+Use the individual project files when you want a narrower run, such as focused unit tests or running only the API.
+
+---
+
 ## 🏛️ Architecture Overview
+
+### Request flow
+
+```mermaid
+flowchart TD
+    Client[API client / Swagger / Playwright] -->|HTTP request| Controller[TasksController]
+    Controller -->|Request DTO / query model| Validation[ASP.NET Core model validation]
+    Validation -->|Valid request| Service[TaskService]
+    Validation -->|Invalid request| BadRequest[400 Bad Request]
+    Service -->|EF Core query or mutation| DbContext[TaskTrackerDataContext]
+    DbContext -->|SQLite provider| Database[(SQLite database)]
+    Database --> DbContext
+    DbContext --> Service
+    Service -->|TaskItem domain model| Controller
+    Controller -->|TaskItemResponse DTO| Client
+```
+
+### Health-check flow
+
+```mermaid
+flowchart TD
+    Client[API client / Swagger] -->|GET /health| HealthController[HealthController]
+    HealthController -->|CheckHealthAsync| HealthCheckService[HealthCheckService]
+    HealthCheckService -->|database check| DbContext[TaskTrackerDataContext]
+    DbContext -->|CanConnect| Database[(SQLite database)]
+    Database --> DbContext
+    DbContext --> HealthCheckService
+    HealthCheckService -->|HealthReport| HealthController
+    HealthController -->|HealthResponse record| Client
+```
 
 ```text
 HTTP request
@@ -155,7 +217,7 @@ SQLite database
 | `TaskTrackerDataContext` | EF Core database access |
 | SQLite | Local persisted task data |
 
-The controller does not directly talk to the database. That keeps HTTP concerns separate from task behavior and persistence.
+`TasksController` does not directly talk to the database. That keeps HTTP concerns separate from task behavior and persistence. `HealthController` delegates to ASP.NET Core health checks, which include an EF Core database connectivity check.
 
 ---
 
@@ -175,6 +237,29 @@ http://localhost:5120
 | `PUT` | `/api/tasks/{id}` | Update an existing task | `200 OK` |
 | `PATCH` | `/api/tasks/{id}` | Mark a task as completed | `200 OK` |
 | `DELETE` | `/api/tasks/{id}` | Delete a task | `204 No Content` |
+| `GET` | `/health` | Check application and database health | `200 OK` or `503 Service Unavailable` |
+
+---
+
+## 🩺 Health Response Shape
+
+`GET /health` returns a structured response backed by ASP.NET Core health checks and the EF Core database health-check package.
+
+```json
+{
+  "status": "Healthy",
+  "totalDuration": "00:00:00.0012345",
+  "checks": {
+    "database": {
+      "status": "Healthy",
+      "description": null,
+      "duration": "00:00:00.0010000"
+    }
+  }
+}
+```
+
+The response is represented by `HealthResponse` and `HealthCheckResponse` records.
 
 ---
 
@@ -309,6 +394,23 @@ Invalid requests return:
 400 Bad Request
 ```
 
+Validation errors use ASP.NET Core `ValidationProblemDetails`, with field names under `errors`:
+
+```json
+{
+  "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+  "title": "One or more validation errors occurred.",
+  "status": 400,
+  "errors": {
+    "Priority": [
+      "Priority must be either of Low, Medium or High"
+    ]
+  }
+}
+```
+
+Integration tests assert this response shape for invalid create requests and invalid `GET /api/tasks` query parameters.
+
 ---
 
 ## 🗄️ Database & Migrations
@@ -409,6 +511,13 @@ The test project has three layers.
 | Integration tests | Exercise the API through in-memory test hosting | No |
 | Playwright API tests | Hit a real running API process | Yes |
 
+### All tests through the solution
+
+```bash
+cd "/Users/ravishankar/Documents/Learning/Career Growth/TaskTrackerProject"
+/usr/local/share/dotnet/dotnet test TaskTracker.slnx
+```
+
 ### Unit tests
 
 ```bash
@@ -494,6 +603,14 @@ The settings file excludes generated or low-signal files such as:
 
 ## 🔍 Review Workflow
 
+Use this trigger phrase to run the full review flow:
+
+```text
+Run full review
+```
+
+This phrase is project-independent: use it in any repo when you want the relevant full review flow for that project.
+
 For major changes, use the project review playbook:
 
 [Review Playbook](docs/review-playbook.md)
@@ -531,14 +648,17 @@ Use the playbook after meaningful changes to:
 - ✅ Integration tests
 - ✅ Playwright API tests
 - ✅ Filtering and sorting for `GET /api/tasks`
+- ✅ Pattern matching with switch expressions for sorting
+- ✅ Record DTOs for task and health responses
+- ✅ DB-backed structured health checks
+- ✅ Validation error response contract with `ValidationProblemDetails`
 - ✅ Coverage settings
 - ✅ Review playbook and review findings tracker
+- ✅ Solution wrapper with `TaskTracker.slnx`
 - ✅ `.gitignore` cleanup for generated files
 
 ### Good next steps
 
-- 🔜 Improve validation and error response shape
-- 🔜 Clean up remaining low-severity review comments
 - 🔜 Rerun the standard review playbook after the next feature slice
 
 ---

@@ -19,7 +19,15 @@ Run this review flow after any major change, such as:
 
 ## How to ask Codex
 
-Use one of these prompts:
+Use this standard trigger phrase:
+
+```text
+Run full review
+```
+
+When you use this phrase in any project, Codex should run the relevant full review flow for that project. For this solution, that means code, test, coverage, and documentation review.
+
+You can also use one of these longer prompts:
 
 ```text
 Review the code using the TaskTracker review playbook.

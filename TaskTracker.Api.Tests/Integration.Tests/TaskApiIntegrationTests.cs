@@ -1,15 +1,9 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text;
-using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Testing;
-using Microsoft.Data.Sqlite;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.DependencyInjection.Extensions;
-using TaskTracker.Api.Data;
 using TaskTracker.Api.DTOs;
-using TaskTracker.Api.Models;
 
 namespace TaskTracker.Api.Tests.Integration.Tests
 {
@@ -62,15 +56,38 @@ namespace TaskTracker.Api.Tests.Integration.Tests
         }
 
         [Theory]
-        [InlineData("/api/tasks?status=Blocked")]
-        [InlineData("/api/tasks?priority=Urgent")]
-        [InlineData("/api/tasks?sortBy=description")]
-        [InlineData("/api/tasks?sortDirection=sideways")]
-        public async Task GetAll_ReturnsBadRequest_WhenQueryParameterIsInvalid(string url)
+        [InlineData(
+            "/api/tasks?status=Blocked",
+            nameof(GetTaskRequest.Status),
+            "Status must be either of Todo, In Progress or Completed")]
+        [InlineData(
+            "/api/tasks?priority=Urgent",
+            nameof(GetTaskRequest.Priority),
+            "Priority must be either of Low, Medium or High")]
+        [InlineData(
+            "/api/tasks?sortBy=description",
+            nameof(GetTaskRequest.SortBy),
+            "SortBy must be from id, title, dueDate, priority, createdAtUtc only")]
+        [InlineData(
+            "/api/tasks?sortDirection=sideways",
+            nameof(GetTaskRequest.SortDirection),
+            "SortDirection must be from asc, desc only")]
+
+        public async Task GetAll_ReturnsBadRequest_WhenQueryParameterIsInvalid(
+            string url,
+            string expectedField,
+            string expectedMessage)
         {
             var response = await _client.GetAsync(url);
 
             Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+
+            var problem = await response.Content.ReadFromJsonAsync<ValidationProblemDetails>();
+
+            Assert.NotNull(problem);
+            Assert.Equal((int)HttpStatusCode.BadRequest, problem.Status);
+            Assert.True(problem.Errors.ContainsKey(expectedField));
+            Assert.Contains(expectedMessage, problem.Errors[expectedField]);
         }
 
         [Fact]
@@ -119,6 +136,14 @@ namespace TaskTracker.Api.Tests.Integration.Tests
             var response = await _client.PostAsJsonAsync("/api/tasks", request);
 
             Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+
+            var problem = await response.Content.ReadFromJsonAsync<ValidationProblemDetails>();
+
+            Assert.NotNull(problem);
+            Assert.Equal((int)HttpStatusCode.BadRequest, problem.Status);
+            Assert.True(problem.Errors.ContainsKey("Title"));
+            Assert.Contains("Title is required", problem.Errors["Title"]);
+
         }
 
         [Fact]
@@ -134,6 +159,13 @@ namespace TaskTracker.Api.Tests.Integration.Tests
             var response = await _client.PostAsJsonAsync("/api/tasks", request);
 
             Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+
+            var problem = await response.Content.ReadFromJsonAsync<ValidationProblemDetails>();
+
+            Assert.NotNull(problem);
+            Assert.Equal((int)HttpStatusCode.BadRequest, problem.Status);
+            Assert.True(problem.Errors.ContainsKey("Priority"));
+            Assert.Contains("Priority is required", problem.Errors["Priority"]);
         }
 
         [Fact]
@@ -150,6 +182,13 @@ namespace TaskTracker.Api.Tests.Integration.Tests
             var response = await _client.PostAsJsonAsync("/api/tasks", request);
 
             Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+
+            var problem = await response.Content.ReadFromJsonAsync<ValidationProblemDetails>();
+
+            Assert.NotNull(problem);
+            Assert.Equal((int)HttpStatusCode.BadRequest, problem.Status);
+            Assert.True(problem.Errors.ContainsKey("Priority"));
+            Assert.Contains("Priority must be either of Low, Medium or High", problem.Errors["Priority"]);
         }
 
         [Fact]
@@ -284,68 +323,5 @@ namespace TaskTracker.Api.Tests.Integration.Tests
             }
         }
 
-    }
-
-    public class TaskApiTestFactory : WebApplicationFactory<Program>, IDisposable
-    {
-        private SqliteConnection _connection = null!;
-
-        protected override void ConfigureWebHost(IWebHostBuilder builder)
-        {
-            builder.ConfigureServices(services =>
-            {
-                services.RemoveAll<DbContextOptions<TaskTrackerDataContext>>();
-
-                _connection = new SqliteConnection("Data Source=:memory:");
-                _connection.Open();
-
-                services.AddDbContext<TaskTrackerDataContext>(options =>
-                    options.UseSqlite(_connection));
-
-                using var serviceProvider = services.BuildServiceProvider();
-                using var scope = serviceProvider.CreateScope();
-                var dataContext = scope.ServiceProvider.GetRequiredService<TaskTrackerDataContext>();
-
-                dataContext.Database.Migrate();
-                SeedTasks(dataContext);
-            });
-        }
-
-        protected override void Dispose(bool disposing)
-        {
-            base.Dispose(disposing);
-
-            if (disposing)
-            {
-                _connection.Dispose();
-            }
-        }
-
-        private static void SeedTasks(TaskTrackerDataContext dataContext)
-        {
-            dataContext.taskItems.AddRange(
-                new TaskItem
-                {
-                    Id = 1,
-                    Title = "Create a new Get API",
-                    Description = "Creating a new Get API for the Task Item to list all elements",
-                    DueDate = new DateTime(2026, 7, 25),
-                    Priority = "High",
-                    Status = "In Progress",
-                    CreatedAtUtc = DateTime.UtcNow
-                },
-                new TaskItem
-                {
-                    Id = 2,
-                    Title = "Create a new Post API",
-                    Description = "Creating a new Post API for creating a new Task Item",
-                    DueDate = new DateTime(2026, 7, 20),
-                    Priority = "Medium",
-                    Status = "In Progress",
-                    CreatedAtUtc = DateTime.UtcNow
-                });
-
-            dataContext.SaveChanges();
-        }
     }
 }

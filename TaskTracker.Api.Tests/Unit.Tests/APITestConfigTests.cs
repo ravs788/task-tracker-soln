@@ -2,8 +2,19 @@ using TaskTracker.Api.Tests.Helpers;
 
 namespace TaskTracker.Api.Tests.Unit.Tests
 {
-    public class APITestConfigTests
+    public class APITestConfigTests : IDisposable
     {
+        private readonly List<string> _tempFiles = new();
+
+        public void Dispose()
+        {
+            foreach (var tempFile in _tempFiles)
+            {
+                if (File.Exists(tempFile))
+                    File.Delete(tempFile);
+            }
+        }
+
         [Fact]
         public void Load_ReadsBaseUrl()
         {
@@ -60,11 +71,12 @@ namespace TaskTracker.Api.Tests.Unit.Tests
             Assert.Equal(30000, config.TimeOutMS);
         }
 
-        private static string CreatePropertiesFile(string content)
+        private string CreatePropertiesFile(string content)
         {
             var filePath = Path.Combine(Path.GetTempPath(), $"{Guid.NewGuid()}.properties");
 
             File.WriteAllText(filePath, content);
+            _tempFiles.Add(filePath);
 
             return filePath;
         }

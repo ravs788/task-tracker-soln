@@ -14,6 +14,8 @@ var connectionString = builder.Configuration.GetConnectionString("TaskTrackerDb"
 builder.Services.AddDbContext<TaskTrackerDataContext>(options =>
     options.UseSqlite(connectionString));
 builder.Services.AddScoped<TaskService>();
+builder.Services.AddHealthChecks()
+    .AddDbContextCheck<TaskTrackerDataContext>("database");
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
 

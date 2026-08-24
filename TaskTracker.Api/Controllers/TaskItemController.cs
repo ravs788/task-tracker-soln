@@ -73,17 +73,15 @@ namespace TaskTracker.Api.Controllers
 
         private static TaskItemResponse ToResponse(TaskItem task)
         {
-            return new TaskItemResponse
-            {
-                Id = task.Id,
-                Title = task.Title,
-                Description = task.Description,
-                DueDate = task.DueDate,
-                Priority = task.Priority,
-                Status = task.Status,
-                CreatedAtUtc = task.CreatedAtUtc,
-                CompletedAtUtc = task.CompletedAtUtc
-            };
+            return new TaskItemResponse(
+                task.Id,
+                task.Title,
+                task.Description,
+                task.DueDate,
+                task.Priority,
+                task.Status,
+                task.CreatedAtUtc,
+                task.CompletedAtUtc);
         }
     }
 }

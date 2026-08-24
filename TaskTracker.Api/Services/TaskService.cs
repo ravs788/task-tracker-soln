@@ -41,22 +41,18 @@ namespace TaskTracker.Api.Services
         private static IQueryable<TaskItem> ApplySorting(IQueryable<TaskItem> query, GetTaskRequest request)
         {
             var sortBy = request.SortBy?.Trim().ToLowerInvariant();
-            var sortDescending = string.Equals(request.SortDirection?.Trim(), "desc", StringComparison.OrdinalIgnoreCase);
+            var sortDirection = request.SortDirection?.Trim().ToLowerInvariant();
 
-            return sortBy switch
+            return (sortBy, sortDirection) switch
             {
-                "duedate" => sortDescending
-                    ? query.OrderByDescending(task => task.DueDate).ThenBy(task => task.Id)
-                    : query.OrderBy(task => task.DueDate).ThenBy(task => task.Id),
-                "priority" => sortDescending
-                    ? query.OrderByDescending(task => task.Priority).ThenBy(task => task.Id)
-                    : query.OrderBy(task => task.Priority).ThenBy(task => task.Id),
-                "createdatutc" => sortDescending
-                    ? query.OrderByDescending(task => task.CreatedAtUtc).ThenBy(task => task.Id)
-                    : query.OrderBy(task => task.CreatedAtUtc).ThenBy(task => task.Id),
-                "title" => sortDescending
-                    ? query.OrderByDescending(task => task.Title).ThenBy(task => task.Id)
-                    : query.OrderBy(task => task.Title).ThenBy(task => task.Id),
+                ("duedate", "desc") => query.OrderByDescending(task => task.DueDate).ThenBy(task => task.Id),
+                ("duedate", _) => query.OrderBy(task => task.DueDate).ThenBy(task => task.Id),
+                ("priority", "desc") => query.OrderByDescending(task => task.Priority).ThenBy(task => task.Id),
+                ("priority", _) => query.OrderBy(task => task.Priority).ThenBy(task => task.Id),
+                ("createdatutc", "desc") => query.OrderByDescending(task => task.CreatedAtUtc).ThenBy(task => task.Id),
+                ("createdatutc", _) => query.OrderBy(task => task.CreatedAtUtc).ThenBy(task => task.Id),
+                ("title", "desc") => query.OrderByDescending(task => task.Title).ThenBy(task => task.Id),
+                ("title", _) => query.OrderBy(task => task.Title).ThenBy(task => task.Id),
                 _ => query.OrderBy(task => task.Id)
             };
         }
