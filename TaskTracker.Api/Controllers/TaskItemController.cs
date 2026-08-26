@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using TaskTracker.Api.DTOs;
+using TaskTracker.Api.Extensions;
 using TaskTracker.Api.Models;
 using TaskTracker.Api.Services;
 
@@ -21,7 +22,7 @@ namespace TaskTracker.Api.Controllers
         public async Task<IActionResult> GetAll([FromQuery] GetTaskRequest request)
         {
             var tasks = await _taskService.GetAllAsync(request);
-            return Ok(tasks.Select(ToResponse).ToList());
+            return Ok(tasks.ToResponseList());
         }
 
         [HttpGet("{id}", Name = "GetTaskItem")]
@@ -31,14 +32,14 @@ namespace TaskTracker.Api.Controllers
             if (task is null)
                 return NotFound();
 
-            return Ok(ToResponse(task));
+            return Ok(task.ToResponse());
         }
 
         [HttpPost(Name = "CreateTaskItem")]
         public async Task<IActionResult> CreateTaskItem(CreateTaskRequest request)
         {
             var task = await _taskService.CreateTaskItemAsync(request);
-            return CreatedAtAction(nameof(GetByID), new { id = task.Id }, ToResponse(task));
+            return CreatedAtAction(nameof(GetByID), new { id = task.Id }, task.ToResponse());
         }
 
         [HttpPatch("{id}", Name = "PatchTask")]
@@ -48,7 +49,7 @@ namespace TaskTracker.Api.Controllers
             if (task is null)
                 return NotFound();
 
-            return Ok(ToResponse(task));
+            return Ok(task.ToResponse());
         }
 
         [HttpDelete("{id}", Name = "DeleteTask")]
@@ -68,20 +69,9 @@ namespace TaskTracker.Api.Controllers
             if (task is null)
                 return NotFound();
 
-            return Ok(ToResponse(task));
+            return Ok(task.ToResponse());
         }
 
-        private static TaskItemResponse ToResponse(TaskItem task)
-        {
-            return new TaskItemResponse(
-                task.Id,
-                task.Title,
-                task.Description,
-                task.DueDate,
-                task.Priority,
-                task.Status,
-                task.CreatedAtUtc,
-                task.CompletedAtUtc);
-        }
+
     }
 }

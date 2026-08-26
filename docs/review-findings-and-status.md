@@ -1,6 +1,6 @@
 # TaskTracker Review Findings and Current Status
 
-Last updated: 2026-08-25 00:00 IST
+Last updated: 2026-08-26 05:59 IST
 
 This document captures the findings from the recent documentation, test, coverage, and C#/.NET reviews of the TaskTracker API project. It is intended as a living status note for what has been resolved and what remains.
 
@@ -9,17 +9,18 @@ This document captures the findings from the recent documentation, test, coverag
 | Check | Status | Notes |
 |---|---|---|
 | Solution file | Added / verified | `TaskTracker.slnx` now includes `TaskTracker.Api/TaskTracker.Api.csproj` and `TaskTracker.Api.Tests/TaskTracker.Api.Tests.csproj`; verified with `dotnet sln TaskTracker.slnx list`. |
-| Build | Passing | `dotnet build TaskTracker.Api.Tests/TaskTracker.Api.Tests.csproj --no-restore` completed with 0 warnings and 0 errors. |
+| Build | Passing | `dotnet build TaskTracker.Api.Tests/TaskTracker.Api.Tests.csproj --no-restore` completed with 0 warnings and 0 errors on 2026-08-26. |
 | Unit tests | Passing | `dotnet test TaskTracker.Api.Tests/TaskTracker.Api.Tests.csproj --filter "FullyQualifiedName~Unit.Tests" --no-restore` passed: 44 tests. |
-| Unit coverage | Passing with coverage settings | Fresh focused unit coverage run with `--settings coverlet.runsettings` shows 84.04% line coverage and 82.69% branch coverage; generated files, migrations, design-time code, and startup code are excluded. Line coverage dropped from the earlier snapshot because the structured `HealthController` path is covered by integration tests but not unit tests. |
+| Unit coverage | Passing with coverage settings | Fresh focused unit coverage run with `--settings coverlet.runsettings` shows 81.72% line coverage and 82.69% branch coverage; generated files, migrations, design-time code, and startup code are excluded. The health endpoint and health report mapping are covered by integration tests rather than the unit-only coverage snapshot. |
 | Integration tests | Passing | `dotnet test TaskTracker.Api.Tests/TaskTracker.Api.Tests.csproj --filter "FullyQualifiedName~Integration.Tests" --no-restore` passed: 20 tests. |
 | Playwright API tests | Not run in latest review | These require the API to be running separately at `http://localhost:5120`. |
-| README | Updated | README now documents the `ValidationProblemDetails` error contract, solution wrapper, request and health-check flows, `GET /health`, structured health response records, and current advanced C# practice items. |
+| README | Updated | README now documents the `ValidationProblemDetails` error contract, solution wrapper, request and health-check flows, `GET /health`, structured health response records, extension-method folders, and current advanced C# practice items. |
 
 ## Review comments status
 
 | # | Review added at | Review addressed at | Review comment | Status | Details | Evidence / next action |
 |---|---|---|---|---|---|---|
+| 29 | 2026-08-26 05:59 IST | 2026-08-26 05:59 IST | README project structure did not list the new extension-method folders | <span style="color: green; font-weight: 600;">Completed</span> | The current code now uses `TaskTracker.Api/Extensions` for task query/response mapping and health report mapping, and `TaskTracker.Api.Tests/Extensions` for the validation helper used by unit tests. The README project tree still skipped those folders. | README now lists the API and test `Extensions/` folders and marks extension-method practice as completed learning work. Build, unit tests, integration tests, and focused unit coverage all passed. |
 | 28 | 2026-08-24 22:15 IST | 2026-08-24 22:17 IST | `/health` returns inconsistent response shapes between healthy and unhealthy states | <span style="color: green; font-weight: 600;">Completed</span> | `HealthController.Get()` builds a structured health response with overall status, total duration, and per-check entries. It previously returned that object only for `Healthy`, while the unhealthy branch returned the plain string `"unhealthy"`. | `HealthController.Get()` now returns the same structured `response` object for both `200 OK` and `503 Service Unavailable`, and the health integration test asserts the `HealthResponse` record contract, including the `database` check status. Build, unit tests, integration tests, and focused unit coverage passed. |
 | 27 | 2026-08-24 19:53 IST | 2026-08-24 20:01 IST | `/health` returns a static response instead of running the registered health checks | <span style="color: green; font-weight: 600;">Completed</span> | `Program.cs` registered `builder.Services.AddHealthChecks()`, but `HealthController.Get()` returned `Ok("healthy")` directly. That meant the endpoint appeared in Swagger and passed the integration test, but did not execute the registered health-check pipeline or reflect future checks added through `AddHealthChecks()`. | Added the official `Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore` package, registered `AddHealthChecks().AddDbContextCheck<TaskTrackerDataContext>("database")`, and kept `HealthController` calling `HealthCheckService`. Focused health integration test and full integration filter passed: 20/20. |
 | 26 | 2026-08-24 19:53 IST | 2026-08-24 21:15 IST | README API endpoint table does not list the new `/health` endpoint | <span style="color: green; font-weight: 600;">Completed</span> | The API has a controller route for `GET /health`, runs registered health checks through `HealthCheckService`, and includes an EF Core `AddDbContextCheck<TaskTrackerDataContext>("database")` check. The README endpoint table still listed only `/api/tasks` routes, so a new developer could miss that Swagger should include a DB-backed health endpoint. | README now lists `GET /health` as the application and database health endpoint, with `200 OK` or `503 Service Unavailable` documented as the possible success/health outcomes. |

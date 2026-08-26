@@ -7,6 +7,7 @@ using TaskTracker.Api.Data;
 using TaskTracker.Api.DTOs;
 using TaskTracker.Api.Models;
 using TaskTracker.Api.Services;
+using TaskTracker.Api.Tests.Extensions;
 
 namespace TaskTracker.Api.Tests.Unit.Tests
 {
@@ -212,7 +213,7 @@ namespace TaskTracker.Api.Tests.Unit.Tests
                 Priority = "Low"
             };
 
-            var validationResults = ValidateModel(request);
+            var validationResults = request.ValidateModel();
 
             Assert.Contains(validationResults, x => x.ErrorMessage == "Title is required");
         }
@@ -226,7 +227,7 @@ namespace TaskTracker.Api.Tests.Unit.Tests
                 Priority = "Urgent"
             };
 
-            var validationResults = ValidateModel(request);
+            var validationResults = request.ValidateModel();
 
             Assert.Contains(validationResults, x => x.ErrorMessage == "Priority must be either of Low, Medium or High");
         }
@@ -239,7 +240,7 @@ namespace TaskTracker.Api.Tests.Unit.Tests
                 Priority = "Low"
             };
 
-            var validationResults = ValidateModel(request);
+            var validationResults = request.ValidateModel();
 
             Assert.Contains(validationResults, x => x.ErrorMessage == "Title is required");
         }
@@ -253,7 +254,7 @@ namespace TaskTracker.Api.Tests.Unit.Tests
                 Priority = "Urgent"
             };
 
-            var validationResults = ValidateModel(request);
+            var validationResults = request.ValidateModel();
 
             Assert.Contains(validationResults, x => x.ErrorMessage == "Priority must be either of Low, Medium or High");
         }
@@ -266,7 +267,7 @@ namespace TaskTracker.Api.Tests.Unit.Tests
                 Status = "Blocked"
             };
 
-            var validationResults = ValidateModel(request);
+            var validationResults = request.ValidateModel();
 
             Assert.Contains(validationResults, x => x.ErrorMessage == "Status must be either of Todo, In Progress or Completed");
         }
@@ -279,7 +280,7 @@ namespace TaskTracker.Api.Tests.Unit.Tests
                 Status = "Completed"
             };
 
-            var validationResults = ValidateModel(request);
+            var validationResults = request.ValidateModel();
 
             Assert.DoesNotContain(validationResults, x => x.ErrorMessage == "Status must be either of Todo, In Progress or Completed");
         }
@@ -293,7 +294,7 @@ namespace TaskTracker.Api.Tests.Unit.Tests
                 Priority = priority
             };
 
-            var validationResults = ValidateModel(request);
+            var validationResults = request.ValidateModel();
 
             Assert.Contains(validationResults, x => x.ErrorMessage == expectedErrorMessage);
         }
@@ -308,7 +309,7 @@ namespace TaskTracker.Api.Tests.Unit.Tests
                 SortBy = sortBy
             };
 
-            var validationResults = ValidateModel(request);
+            var validationResults = request.ValidateModel();
 
             Assert.Contains(validationResults, x => x.ErrorMessage == expectedErrorMessage);
         }
@@ -323,19 +324,11 @@ namespace TaskTracker.Api.Tests.Unit.Tests
                 SortDirection = sortDirection
             };
 
-            var validationResults = ValidateModel(request);
+            var validationResults = request.ValidateModel();
 
             Assert.Contains(validationResults, x => x.ErrorMessage == expectedErrorMessage);
         }
 
-        private static List<ValidationResult> ValidateModel(object model)
-        {
-            var validationResults = new List<ValidationResult>();
-            var validationContext = new ValidationContext(model);
 
-            Validator.TryValidateObject(model, validationContext, validationResults, true);
-
-            return validationResults;
-        }
     }
 }

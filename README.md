@@ -110,6 +110,9 @@ TaskTrackerProject/
 │   │   ├── TaskItemResponse.cs
 │   │   ├── UpdateTaskRequest.cs
 │   │   └── ...
+│   ├── Extensions/
+│   │   ├── HealthReportExtensions.cs
+│   │   └── TaskItemQueryExtensions.cs
 │   ├── Models/
 │   │   └── TaskItem.cs
 │   ├── Migrations/
@@ -125,6 +128,7 @@ TaskTrackerProject/
 │   ├── Unit.Tests/
 │   ├── Integration.Tests/
 │   ├── E2E.Tests/
+│   ├── Extensions/
 │   ├── Config/
 │   └── testsettings.properties
 │
@@ -648,6 +652,7 @@ Use the playbook after meaningful changes to:
 - ✅ Integration tests
 - ✅ Playwright API tests
 - ✅ Filtering and sorting for `GET /api/tasks`
+- ✅ Extension methods for task query composition, response mapping, health report mapping, and test validation helpers
 - ✅ Pattern matching with switch expressions for sorting
 - ✅ Record DTOs for task and health responses
 - ✅ DB-backed structured health checks
