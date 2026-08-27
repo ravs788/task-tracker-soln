@@ -114,6 +114,9 @@ TaskTrackerProject/
 │   │   ├── HealthReportExtensions.cs
 │   │   └── TaskItemQueryExtensions.cs
 │   ├── Models/
+│   │   ├── Enums/
+│   │   │   ├── TaskItemStatus.cs
+│   │   │   └── TaskPriority.cs
 │   │   └── TaskItem.cs
 │   ├── Migrations/
 │   │   ├── *_InitialCreate.cs
@@ -375,6 +378,14 @@ Successful response:
 
 ## 🛡️ Validation Rules
 
+The API keeps validation at the DTO boundary and uses enums inside the domain model.
+
+```text
+Request DTOs validate incoming strings.
+TaskItem stores priority and status as enums.
+Response DTOs return readable strings.
+```
+
 Create and update requests validate:
 
 | Field | Rule |
@@ -414,6 +425,8 @@ Validation errors use ASP.NET Core `ValidationProblemDetails`, with field names 
 ```
 
 Integration tests assert this response shape for invalid create requests and invalid `GET /api/tasks` query parameters.
+
+`TaskItem.Priority` and `TaskItem.Status` do not need regex validation attributes because they are strongly typed as `TaskPriority` and `TaskItemStatus` enums. The service converts validated request strings into enum values before saving.
 
 ---
 
@@ -654,6 +667,7 @@ Use the playbook after meaningful changes to:
 - ✅ Filtering and sorting for `GET /api/tasks`
 - ✅ Extension methods for task query composition, response mapping, health report mapping, and test validation helpers
 - ✅ Pattern matching with switch expressions for sorting
+- ✅ Strongly typed enums for task priority and status inside the domain model
 - ✅ Record DTOs for task and health responses
 - ✅ DB-backed structured health checks
 - ✅ Validation error response contract with `ValidationProblemDetails`

@@ -2,6 +2,7 @@ using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using TaskTracker.Api.Data;
 using TaskTracker.Api.DTOs;
+using TaskTracker.Api.Enums;
 using TaskTracker.Api.Models;
 using TaskTracker.Api.Services;
 
@@ -44,8 +45,8 @@ namespace TaskTracker.Api.Tests.Unit.Tests
                     Title = "Create a new Get API",
                     Description = "Creating a new Get API for the Task Item to list all elements",
                     DueDate = new DateTime(2026, 7, 25),
-                    Priority = "High",
-                    Status = "In Progress",
+                    Priority = TaskPriority.High,
+                    Status = TaskItemStatus.InProgress,
                     CreatedAtUtc = new DateTime(2026, 7, 1, 10, 0, 0, DateTimeKind.Utc)
                 },
                 new TaskItem
@@ -54,8 +55,8 @@ namespace TaskTracker.Api.Tests.Unit.Tests
                     Title = "Create a new Post API",
                     Description = "Creating a new Post API for creating a new Task Item",
                     DueDate = new DateTime(2026, 7, 20),
-                    Priority = "Medium",
-                    Status = "In Progress",
+                    Priority = TaskPriority.Medium,
+                    Status = TaskItemStatus.InProgress,
                     CreatedAtUtc = new DateTime(2026, 7, 2, 10, 0, 0, DateTimeKind.Utc)
                 });
 
@@ -84,7 +85,7 @@ namespace TaskTracker.Api.Tests.Unit.Tests
             });
 
             Assert.Single(tasks);
-            Assert.All(tasks, task => Assert.Equal("High", task.Priority));
+            Assert.All(tasks, task => Assert.Equal(TaskPriority.High, task.Priority));
         }
 
         [Fact]
@@ -96,7 +97,7 @@ namespace TaskTracker.Api.Tests.Unit.Tests
             });
 
             Assert.Equal(2, tasks.Count);
-            Assert.All(tasks, task => Assert.Equal("In Progress", task.Status));
+            Assert.All(tasks, task => Assert.Equal(TaskItemStatus.InProgress, task.Status));
         }
 
         [Fact]
@@ -153,8 +154,8 @@ namespace TaskTracker.Api.Tests.Unit.Tests
 
             Assert.Collection(
                 tasks,
-                task => Assert.Equal("Medium", task.Priority),
-                task => Assert.Equal("High", task.Priority));
+                task => Assert.Equal(TaskPriority.Medium, task.Priority),
+                task => Assert.Equal(TaskPriority.High, task.Priority));
         }
 
         [Fact]
@@ -191,7 +192,7 @@ namespace TaskTracker.Api.Tests.Unit.Tests
             });
 
             Assert.Equal(2, tasks.Count);
-            Assert.All(tasks, task => Assert.Equal("Medium", task.Priority));
+            Assert.All(tasks, task => Assert.Equal(TaskPriority.Medium, task.Priority));
             Assert.Collection(
                 tasks,
                 task => Assert.Equal("Another medium priority task", task.Title),
@@ -230,7 +231,7 @@ namespace TaskTracker.Api.Tests.Unit.Tests
 
             Assert.Equal(3, task.Id);
             Assert.Equal("Write service tests", task.Title);
-            Assert.Equal("Todo", task.Status);
+            Assert.Equal(TaskItemStatus.Todo, task.Status);
             Assert.NotEqual(default, task.CreatedAtUtc);
             Assert.Null(task.CompletedAtUtc);
         }
@@ -252,7 +253,7 @@ namespace TaskTracker.Api.Tests.Unit.Tests
             Assert.Equal("Updated title", task.Title);
             Assert.Equal("Updated description", task.Description);
             Assert.Equal(new DateTime(2026, 7, 26), task.DueDate);
-            Assert.Equal("Medium", task.Priority);
+            Assert.Equal(TaskPriority.Medium, task.Priority);
         }
 
         [Fact]
@@ -275,7 +276,7 @@ namespace TaskTracker.Api.Tests.Unit.Tests
             var task = await _taskService.MarkCompletedAsync(1);
 
             Assert.NotNull(task);
-            Assert.Equal("Completed", task.Status);
+            Assert.Equal(TaskItemStatus.Completed, task.Status);
             Assert.NotNull(task.CompletedAtUtc);
         }
 

@@ -1,3 +1,5 @@
+using TaskTracker.Api.Enums;
+
 namespace TaskTracker.Api.Models
 {
     public class TaskItem
@@ -7,8 +9,8 @@ namespace TaskTracker.Api.Models
         public string? Description { get; set; }
         public DateTime DueDate { get; set; }
 
-        public string Priority { get; set; } = string.Empty;
-        public string Status { get; set; } = string.Empty;
+        public TaskPriority Priority { get; set; }
+        public TaskItemStatus Status { get; set; }
         public DateTime CreatedAtUtc { get; set; }
         public DateTime? CompletedAtUtc { get; set; }
     }

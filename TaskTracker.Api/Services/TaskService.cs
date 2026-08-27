@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using TaskTracker.Api.Data;
 using TaskTracker.Api.DTOs;
+using TaskTracker.Api.Enums;
 using TaskTracker.Api.Extensions;
 using TaskTracker.Api.Models;
 
@@ -36,8 +37,8 @@ namespace TaskTracker.Api.Services
                 Title = request.Title ?? string.Empty,
                 Description = request.Description,
                 DueDate = request.DueDate,
-                Priority = request.Priority ?? string.Empty,
-                Status = "Todo",
+                Priority = Enum.Parse<TaskPriority>(request.Priority!),
+                Status = TaskItemStatus.Todo,
                 CreatedAtUtc = DateTime.UtcNow,
                 CompletedAtUtc = null
             };
@@ -55,7 +56,7 @@ namespace TaskTracker.Api.Services
             task.Title = request.Title ?? string.Empty;
             task.Description = request.Description;
             task.DueDate = request.DueDate;
-            task.Priority = request.Priority ?? string.Empty;
+            task.Priority = Enum.Parse<TaskPriority>(request.Priority!);
 
             await _dataContext.SaveChangesAsync();
             return task;
@@ -67,7 +68,7 @@ namespace TaskTracker.Api.Services
             if (task is null)
                 return null;
 
-            task.Status = "Completed";
+            task.Status = TaskItemStatus.Completed;
             task.CompletedAtUtc = DateTime.UtcNow;
 
             await _dataContext.SaveChangesAsync();

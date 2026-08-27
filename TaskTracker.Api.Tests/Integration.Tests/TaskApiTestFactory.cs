@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using TaskTracker.Api.Data;
+using TaskTracker.Api.Enums;
 using TaskTracker.Api.Models;
 
 namespace TaskTracker.Api.Tests.Integration.Tests
@@ -53,8 +54,8 @@ namespace TaskTracker.Api.Tests.Integration.Tests
                     Title = "Create a new Get API",
                     Description = "Creating a new Get API for the Task Item to list all elements",
                     DueDate = new DateTime(2026, 7, 25),
-                    Priority = "High",
-                    Status = "In Progress",
+                    Priority = TaskPriority.High,
+                    Status = TaskItemStatus.InProgress,
                     CreatedAtUtc = DateTime.UtcNow
                 },
                 new TaskItem
@@ -63,8 +64,8 @@ namespace TaskTracker.Api.Tests.Integration.Tests
                     Title = "Create a new Post API",
                     Description = "Creating a new Post API for creating a new Task Item",
                     DueDate = new DateTime(2026, 7, 20),
-                    Priority = "Medium",
-                    Status = "In Progress",
+                    Priority = TaskPriority.Medium,
+                    Status = TaskItemStatus.InProgress,
                     CreatedAtUtc = DateTime.UtcNow
                 });
 

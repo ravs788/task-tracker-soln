@@ -1,4 +1,5 @@
 using TaskTracker.Api.DTOs;
+using TaskTracker.Api.Enums;
 using TaskTracker.Api.Models;
 
 namespace TaskTracker.Api.Extensions
@@ -10,11 +11,11 @@ namespace TaskTracker.Api.Extensions
             var priority = request.Priority?.Trim();
             var status = request.Status?.Trim();
 
-            if (!string.IsNullOrWhiteSpace(priority))
-                query = query.Where(task => task.Priority == priority);
+            if (!string.IsNullOrWhiteSpace(priority) && Enum.TryParse<TaskPriority>(priority, out var parsedPriority))
+                query = query.Where(task => task.Priority == parsedPriority);
 
-            if (!string.IsNullOrWhiteSpace(status))
-                query = query.Where(task => task.Status == status);
+            if (!string.IsNullOrWhiteSpace(status) && TryParseTaskStatus(status, out var parsedStatus))
+                query = query.Where(task => task.Status == parsedStatus);
 
             return query;
         }
@@ -45,8 +46,8 @@ namespace TaskTracker.Api.Extensions
                 task.Title,
                 task.Description,
                 task.DueDate,
-                task.Priority,
-                task.Status,
+                task.Priority.ToString(),
+                task.Status.ToDisplayName(),
                 task.CreatedAtUtc,
                 task.CompletedAtUtc);
         }
@@ -54,6 +55,26 @@ namespace TaskTracker.Api.Extensions
         public static IReadOnlyList<TaskItemResponse> ToResponseList(this IEnumerable<TaskItem> tasks)
         {
             return tasks.Select(task => task.ToResponse()).ToList();
+        }
+
+        private static bool TryParseTaskStatus(string status, out TaskItemStatus parsedStatus)
+        {
+            if (status == "In Progress")
+            {
+                parsedStatus = TaskItemStatus.InProgress;
+                return true;
+            }
+
+            return Enum.TryParse(status, out parsedStatus);
+        }
+
+        private static string ToDisplayName(this TaskItemStatus status)
+        {
+            return status switch
+            {
+                TaskItemStatus.InProgress => "In Progress",
+                _ => status.ToString()
+            };
         }
     }
 }

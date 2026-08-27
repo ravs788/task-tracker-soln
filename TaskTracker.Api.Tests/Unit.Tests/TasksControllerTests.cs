@@ -8,6 +8,7 @@ using TaskTracker.Api.DTOs;
 using TaskTracker.Api.Models;
 using TaskTracker.Api.Services;
 using TaskTracker.Api.Tests.Extensions;
+using TaskTracker.Api.Enums;
 
 namespace TaskTracker.Api.Tests.Unit.Tests
 {
@@ -49,8 +50,8 @@ namespace TaskTracker.Api.Tests.Unit.Tests
                     Title = "Create a new Get API",
                     Description = "Creating a new Get API for the Task Item to list all elements",
                     DueDate = DateTime.UtcNow,
-                    Priority = "High",
-                    Status = "In Progress",
+                    Priority = TaskPriority.High,
+                    Status = TaskItemStatus.InProgress,
                     CreatedAtUtc = DateTime.UtcNow
                 },
                 new TaskItem
@@ -59,8 +60,8 @@ namespace TaskTracker.Api.Tests.Unit.Tests
                     Title = "Create a new Post API",
                     Description = "Creating a new Post API for creating a new Task Item",
                     DueDate = DateTime.UtcNow,
-                    Priority = "Medium",
-                    Status = "In Progress",
+                    Priority = TaskPriority.Medium,
+                    Status = TaskItemStatus.InProgress,
                     CreatedAtUtc = DateTime.UtcNow
                 });
 
